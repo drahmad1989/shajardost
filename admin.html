@@ -215,7 +215,7 @@ a.tel:hover{text-decoration:underline}
   </header>
 
   <main class="container">
-    <div class="view-switch"><button class="vbtn active" id="vLeads">📋 Leads</button><button class="vbtn" id="vDemands">🌿 Free Plants <span id="dPendBadge" class="pend-badge hidden"></span></button><button class="vbtn" id="vHeroes">⭐ Green Heroes <span id="hPendBadge" class="pend-badge hidden"></span></button><button class="vbtn" id="vVols">🤝 Volunteers <span id="vPendBadge" class="pend-badge hidden"></span></button><button class="vbtn" id="vM50">🌳 Mission 50 <span id="mPendBadge" class="pend-badge hidden"></span></button><button class="vbtn" id="vCerts">📜 Certificates</button></div>
+    <div class="view-switch"><button class="vbtn active" id="vLeads">📋 Leads</button><button class="vbtn" id="vDeds">🌿 Dedications <span id="dePendBadge" class="pend-badge hidden"></span></button><button class="vbtn" id="vDemands">🌿 Free Plants <span id="dPendBadge" class="pend-badge hidden"></span></button><button class="vbtn" id="vHeroes">⭐ Green Heroes <span id="hPendBadge" class="pend-badge hidden"></span></button><button class="vbtn" id="vVols">🤝 Volunteers <span id="vPendBadge" class="pend-badge hidden"></span></button><button class="vbtn" id="vM50">🌳 Mission 50 <span id="mPendBadge" class="pend-badge hidden"></span></button><button class="vbtn" id="vCerts">📜 Certificates</button></div>
     <div id="leadsView">
     <section class="stats" id="statsRow">
       <div class="stat-card accent"><div class="num" id="stTotal">—</div><div class="lbl">Total Leads</div></div>
@@ -272,7 +272,7 @@ a.tel:hover{text-decoration:underline}
       <details class="dw-add">
         <summary>➕ Manual entry — aaye hue pouday ya phone-par-aayi demand</summary>
         <div class="dw-add-grid">
-          <select id="daType"><option value="demand">🌱 Demand (mang)</option><option value="supply">📦 Pouday Aaye (supply)</option></select>
+          <select id="daType"><option value="demand">🌱 Demand (mang)</option><option value="supply">📦 Pouday Aaye (supply)</option><option value="link-have">🎁 Plant Link — Offer (mere paas extra)</option><option value="link-need">🏠 Plant Link — Need (ghar ki mang)</option></select>
           <input id="daName" placeholder="Naam *" maxlength="80">
           <input id="daCity" placeholder="Shehar" maxlength="60">
           <select id="daDistrict"><option value="">— Zila (district) —</option></select>
@@ -293,6 +293,7 @@ a.tel:hover{text-decoration:underline}
           <button class="tab" data-st="fulfilled">Poora Hua</button>
           <button class="tab" data-st="rejected">Rejected</button>
         </div>
+        <select id="dTypeFilter" style="margin-left:auto;max-width:240px"><option value="">Sab types</option><option value="demand">🌱 Requests</option><option value="supply">📦 Supply</option><option value="link-need">🏠 Link — Need</option><option value="link-have">🎁 Link — Offer</option></select>
       </div>
       <div class="table-card">
         <div class="table-scroll">
@@ -304,7 +305,7 @@ a.tel:hover{text-decoration:underline}
         <div id="dEmpty" class="empty-state hidden">
           <div class="big">🌱</div>
           <p><b>Koi entry nahi</b> is filter mein.</p>
-          <p style="font-size:13px;margin-top:6px">Demand Wall form se aane wali demands yahan "Pending" mein aati hain — Approve karte hi wall par public ho jati hain.</p>
+          <p style="font-size:13px;margin-top:6px">Demand Wall form se aane wali demands yahan "Pending" mein aati hain — Approve karte hi wall par public ho jati hain. 🔗 Plant Link bhi isi table mein: 🏠 Need (ghar ki mang — 🔗 Linked mark karein, kabhi public nahi hoti) aur 🎁 Offer (approve par wall par anonymous list).</p>
         </div>
         <div class="updated-note" id="dUpdated"></div>
       </div>
@@ -320,6 +321,48 @@ a.tel:hover{text-decoration:underline}
           <button class="vbtn" id="dzCancel">Cancel</button>
           <button class="vbtn active" id="dzSave">Save</button>
         </div>
+      </div>
+    </div>
+
+    <div id="dedsView" class="hidden">
+      <section class="stats">
+        <div class="stat-card accent"><div class="num" id="deTotal">—</div><div class="lbl">Total Dedications</div></div>
+        <div class="stat-card warn"><div class="num" id="deNew">—</div><div class="lbl">Naye (payment intezar)</div></div>
+        <div class="stat-card"><div class="num" id="dePaid">—</div><div class="lbl">Payment Confirmed</div></div>
+        <div class="stat-card"><div class="num" id="dePlanted">—</div><div class="lbl">Planted (naam wale)</div></div>
+        <div class="stat-card"><div class="num" id="deConsent">—</div><div class="lbl">Website Ijazat</div></div>
+        <div class="stat-card accent"><div class="num" id="dePublic">—</div><div class="lbl">Wall par Live</div></div>
+      </section>
+      <div class="due-strip" style="margin-bottom:16px">
+        <h4>🔒 PUBLISH KE 4 SHART — endpoint bhi khud check karta hai</h4>
+        <p style="font-size:12.5px;color:var(--text-soft);margin:0 0 6px">1) Payment <b>Confirmed</b> ✅ &nbsp; 2) <b>Planted</b> (asli photo + GPS) 🌱 &nbsp; 3) Sponsor ki <b>Ijazat</b> (consent checkbox / WhatsApp ijazat) 📝 &nbsp; 4) Aap ka toggle <b>ON</b> — auto-publish BILKUL nahi.</p>
+        <p style="font-size:12.5px;color:var(--text-soft);margin:0">Wall par <b>sirf</b> naam, type, shehar, plants, mahina jata hai — phone/email/raqam/GPS/poori birth date KABHI nahi. Bachon ki birthday = sirf pehla naam. 🧪 Test records wall par kabhi nahi aate. Har card ke neeche website par hatwane ki line mojood hai (24h guarantee).</p>
+      </div>
+      <div class="toolbar">
+        <div class="tabs" id="deTabsRow">
+          <button class="tab active" data-st="">Sab</button>
+          <button class="tab" data-st="new">Naye</button>
+          <button class="tab" data-st="payment-received">Payment Received</button>
+          <button class="tab" data-st="planted">Planted</button>
+          <button class="tab" data-st="proof-sent">Proof Sent</button>
+          <button class="tab" data-st="public">🌐 Wall par</button>
+          <button class="tab" data-st="test">🧪 Test</button>
+        </div>
+        <div class="search-box"><input type="search" id="deSearch" placeholder="Naam, ref ya shehar search karein…"></div>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Waqt (PKT)</th><th>Ref</th><th>Sponsor</th><th>Dedication</th><th>Package</th><th>Payment</th><th>Planted</th><th>Ijazat</th><th>Wall</th><th>Actions</th></tr></thead>
+            <tbody id="dedsBody"></tbody>
+          </table>
+        </div>
+        <div id="deEmpty" class="empty-state hidden">
+          <div class="big">🌿</div>
+          <p><b>Koi dedication nahi</b> is filter mein.</p>
+          <p style="font-size:13px;margin-top:6px">/dedicate-a-tree form se har submission yahan ref SD-NAME-XXX ke sath aati hai. Publish se pehle 4 shart poore karein (upar wala box).</p>
+        </div>
+        <div class="updated-note" id="deUpdated"></div>
       </div>
     </div>
 
@@ -596,7 +639,7 @@ function showApp(){
   authed=true;
   $('#loginView').classList.add('hidden');
   $('#appView').classList.remove('hidden');
-  loadLeads();loadDemands();demandsLoaded=true;loadHeroes();heroesLoaded=true;loadVols();volsLoaded=true;loadM50();m50Loaded=true;
+  loadLeads();loadDemands();demandsLoaded=true;loadHeroes();heroesLoaded=true;loadVols();volsLoaded=true;loadM50();m50Loaded=true;loadDeds();
   if(!pollTimer)pollTimer=setInterval(function(){if(document.visibilityState==='visible')loadLeads()},60000);
 }
 function checkAuth(){
@@ -732,9 +775,10 @@ $('#refreshBtn').addEventListener('click',function(){loadHeroes()});
 $('#refreshBtn').addEventListener('click',function(){loadVols()});
 $('#refreshBtn').addEventListener('click',function(){loadM50()});
 $('#refreshBtn').addEventListener('click',function(){loadCerts()});
+$('#refreshBtn').addEventListener('click',function(){loadDeds()});
 
 /* ---------- v1.0.9 Demand Wall ---------- */
-var demands=[],dStats={},dFilter='',demandsLoaded=false;
+var demands=[],dStats={},dFilter='',dTypeF='',demandsLoaded=false;
 var DSTATUS_LABEL={pending:'Pending',approved:'Live',matched:'Matched',fulfilled:'Poora Hua',rejected:'Rejected'};
 /* v1.0.22 — Punjab ke 41 zile (wall filter + summary isi se chalte hain) */
 var PUNJAB_DISTRICTS=['Attock','Bahawalnagar','Bahawalpur','Bhakkar','Chakwal','Chiniot','Dera Ghazi Khan','Faisalabad','Gujranwala','Gujrat','Hafizabad','Jhang','Jhelum','Kasur','Khanewal','Khushab','Kot Addu','Lahore','Layyah','Lodhran','Mandi Bahauddin','Mianwali','Multan','Muzaffargarh','Murree','Nankana Sahib','Narowal','Okara','Pakpattan','Rahim Yar Khan','Rajanpur','Rawalpindi','Sahiwal','Sargodha','Sheikhupura','Sialkot','Talagang','Taunsa','Toba Tek Singh','Vehari','Wazirabad'];
@@ -783,28 +827,35 @@ function renderDemandStats(){
   else pb.classList.add('hidden');
 }
 function renderDemands(){
-  var rows=demands.filter(function(D){return !dFilter||D.status===dFilter});
+  var rows=demands.filter(function(D){return (!dFilter||D.status===dFilter)&&(!dTypeF||D.type===dTypeF)});
   var tb=$('#demandsBody');tb.innerHTML='';
   $('#dEmpty').classList.toggle('hidden',rows.length>0);
   for(var i=0;i<rows.length;i++){
     (function(D){
       var tr=document.createElement('tr');
       var mang=(D.plants||D.qty)?esc([D.plants||'',D.qty?D.qty+' plants':''].filter(Boolean).join(' — ')):'—';
+      if(D.purpose)mang+='<div style="font-size:11.5px;color:var(--muted);margin-top:2px">🎯 '+esc(D.purpose)+'</div>';
+      /* v1.0.27: Plant Link — link-need approve nahi hota (kabhi public nahi);
+       * pending par hi 🔗 Linked mark hota hai. link-have approve = wall par anonymous list. */
+      var isLN=D.type==='link-need';
       var acts='';
-      if(D.status==='pending')acts+='<button data-a="approve" title="Wall par publish karein">✅</button>';
+      if(D.status==='pending'&&!isLN)acts+='<button data-a="approve" title="Wall par publish karein">✅</button>';
+      if(D.status==='pending'&&isLN)acts+='<button data-a="match" title="Dono taraf ko rabta kra diya? — Linked ✓ (ye request public kabhi nahi hogi)">🔗</button>';
       if(D.status!=='rejected')acts+='<button data-a="reject" title="Reject (public nahi hoga)">🚫</button>';
-      if(D.status==='approved')acts+='<button data-a="match" title="Sponser ban gaya — naam poochein (optional)">🤝</button>';
+      if(D.status==='approved'&&D.type!=='link-have'&&D.type!=='link-need')acts+='<button data-a="match" title="Sponser ban gaya — naam poochein (optional)">🤝</button>';
+      if(D.status==='approved'&&isLN)acts+='<button data-a="match" title="Link ho gaya? — Linked ✓">🔗</button>';
       if(D.status==='approved'||D.status==='matched')acts+='<button data-a="fulfill" title="Poora ho gaya">✓</button>';
       if(D.status==='matched'||D.status==='fulfilled')acts+='<button data-a="reopen" title="Dobara open">↩</button>';
-      if(['approved','matched','fulfilled'].indexOf(D.status)!==-1)acts+='<button data-a="unpublish" title="Wall se hatao">🙈</button>';
+      if(!isLN&&['approved','matched','fulfilled'].indexOf(D.status)!==-1)acts+='<button data-a="unpublish" title="Wall se hatao">🙈</button>';
       acts+='<button data-a="edit" title="Public text edit karein">✏️</button>';
-      acts+='<button data-a="cost" title="Taqreeban kharcha set karein (sponser ko andaza milega)">💰</button>';
+      if(D.type==='demand'||D.type==='supply')acts+='<button data-a="cost" title="Taqreeban kharcha set karein (sponser ko andaza milega)">💰</button>';
       acts+='<button data-a="district" title="Zila set karein (district filter + summary ke liye)">📍</button>';
       acts+='<button data-a="delete" title="Delete">🗑</button>';
+      var dref=D.public_ref||((D.type==='link-have'?'PL-':'FP-')+String(D.key||'').slice(-4).toUpperCase()); /* v1.0.29: user wala SD-ref admin ko bhi nazar */
       tr.innerHTML=
         '<td class="td-date">'+esc(fmtTime(D.ts))+'</td>'+
-        '<td>'+(D.type==='supply'?'📦':'🌱')+'</td>'+
-        '<td class="td-name">'+esc(D.name)+'</td>'+
+        '<td title="'+esc(D.type)+'">'+(D.type==='supply'?'📦':(D.type==='link-have'?'🎁':(D.type==='link-need'?'🏠':'🌱')))+'</td>'+
+        '<td class="td-name">'+esc(D.name)+'<div style="font-size:11px;color:var(--muted);margin-top:2px;font-weight:700">'+esc(dref)+'</div></td>'+
         '<td>'+esc(D.city||'—')+'</td>'+
         '<td>'+esc(D.district||'—')+'</td>'+
         '<td>'+(D.phone?'<a class="tel" href="'+telHref(D.phone)+'" data-stop="1">'+esc(D.phone)+'</a>':'—')+(D.email?'<div style="font-size:11.5px;margin-top:3px"><a href="mailto:'+esc(D.email)+'" data-stop="1" style="color:var(--muted);text-decoration:none">&#9993; '+esc(D.email)+'</a></div>':'')+'</td>'+
@@ -847,7 +898,12 @@ function demandAction(D,a){
   if(a==='district'){dzOpen(D);return;}
   var body={key:D.key,action:a};
   if(a==='match'){
-    var sp=prompt('Sponser ka naam (wall par "Sponser: [naam]" public dikhega — khali chhorein to sirf status):','');
+    var sp;
+    if(D.type==='link-need'){
+      sp=prompt('Link ho gaya? — kis giver se (naam sirf record ke liye, public kabhi nahi hoga — khali chhorein to sirf status):','');
+    }else{
+      sp=prompt('Sponser ka naam (wall par "Sponser: [naam]" public dikhega — khali chhorein to sirf status):','');
+    }
     if(sp===null)return;
     if(sp.trim())body.sponsor=sp.trim();
   }
@@ -855,7 +911,8 @@ function demandAction(D,a){
   .then(function(r){return r.json()}).then(function(j){
     if(!j.ok){alert('Fail: '+(j.error||''));return}
     loadDemands();
-    if(a==='approve')alert('✅ Demand Wall par publish ho gayi!');
+    if(a==='approve')alert(D.type==='link-have'?'✅ Offer wall par ANONYMOUS list ho gayi (sirf city + plants dikhte hain)!':'✅ Demand Wall par publish ho gayi!');
+    if(a==='match'&&D.type==='link-need')alert('🔗 Linked ✓ — ab ye request public kabhi nahi hogi. Giver ka naam record mein mehfooz hai.');
   }).catch(function(){alert('Network masla — dobara koshish karein')});
 }
 $('#dTabsRow').addEventListener('click',function(e){
@@ -864,6 +921,7 @@ $('#dTabsRow').addEventListener('click',function(e){
   b.classList.add('active');dFilter=b.getAttribute('data-st')||'';
   renderDemands();
 });
+$('#dTypeFilter').addEventListener('change',function(){dTypeF=this.value;renderDemands()});
 $('#daAddBtn').addEventListener('click',function(){
   var name=$('#daName').value.trim();
   if(!name){alert('Naam zaroori hai');return}
@@ -886,12 +944,14 @@ $('#vM50').addEventListener('click',function(){switchView('m50')});
 $('#vCerts').addEventListener('click',function(){switchView('certs')});
 function switchView(v){
   $('#vLeads').classList.toggle('active',v==='leads');
+  $('#vDeds').classList.toggle('active',v==='deds');
   $('#vDemands').classList.toggle('active',v==='demands');
   $('#vHeroes').classList.toggle('active',v==='heroes');
   $('#vVols').classList.toggle('active',v==='vols');
   $('#vM50').classList.toggle('active',v==='m50');
   $('#vCerts').classList.toggle('active',v==='certs');
   $('#leadsView').classList.toggle('hidden',v!=='leads');
+  $('#dedsView').classList.toggle('hidden',v!=='deds');
   $('#demandsView').classList.toggle('hidden',v!=='demands');
   $('#heroesView').classList.toggle('hidden',v!=='heroes');
   $('#volunteersView').classList.toggle('hidden',v!=='vols');
@@ -902,6 +962,173 @@ function switchView(v){
   if(v==='vols')loadVols();
   if(v==='m50')loadM50();
   if(v==='certs')loadCerts();
+  if(v==='deds')loadDeds();
+}
+
+/* ---------- v1.0.34 Dedications (Naam ke Sath Tree + Wall) ---------- */
+var deds=[],deFilter='',deQ='',deSearchT=null;
+$('#vDeds').addEventListener('click',function(){switchView('deds')});
+$('#deTabsRow').addEventListener('click',function(e){
+  var b=e.target.closest('.tab');if(!b)return;
+  document.querySelectorAll('#deTabsRow .tab').forEach(function(t){t.classList.remove('active')});
+  b.classList.add('active');deFilter=b.getAttribute('data-st')||'';
+  renderDeds();
+});
+$('#deSearch').addEventListener('input',function(){
+  clearTimeout(deSearchT);var v=this;
+  deSearchT=setTimeout(function(){deQ=v.value.trim();renderDeds()},300);
+});
+function loadDeds(){
+  if(!authed)return;
+  fetch('/api/dedication').then(function(r){
+    if(r.status===401){showLogin();throw new Error('unauth')}
+    return r.json();
+  }).then(function(j){
+    if(!j.ok)return;
+    deds=j.deds||[];
+    var st=j.stats||{};
+    $('#deTotal').textContent=st.total!=null?st.total:'—';
+    var nNew=0,nPaid=0,nPlanted=0,nCons=0,nPub=0;
+    for(var i=0;i<deds.length;i++){
+      var D=deds[i];
+      if(D.status==='new')nNew++;
+      if(String(D.payment||'').toLowerCase().indexOf('confirm')>=0)nPaid++;
+      if(D.planted_at)nPlanted++;
+      if(D.public_consent===true)nCons++;
+      if(D.public_on===true)nPub++;
+    }
+    $('#deNew').textContent=nNew;
+    $('#dePaid').textContent=nPaid;
+    $('#dePlanted').textContent=nPlanted;
+    $('#deConsent').textContent=nCons;
+    $('#dePublic').textContent=nPub;
+    var pb=$('#dePendBadge');
+    if(nNew>0){pb.textContent=nNew;pb.classList.remove('hidden')}
+    else pb.classList.add('hidden');
+    renderDeds();
+    $('#deUpdated').textContent='Last updated: '+new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }).catch(function(){});
+}
+function renderDeds(){
+  var q=deQ.toLowerCase();
+  var rows=deds.filter(function(D){
+    if(deFilter==='public'){if(D.public_on!==true)return false}
+    else if(deFilter==='test'){if(D.test!==true)return false}
+    else if(deFilter&&D.status!==deFilter)return false;
+    if(q){var blob=((D.name||'')+' '+(D.ref||'')+' '+(D.city||'')+' '+(D.cert_name||'')).toLowerCase();if(blob.indexOf(q)<0)return false}
+    return true;
+  });
+  var tb=$('#dedsBody');tb.innerHTML='';
+  $('#deEmpty').classList.toggle('hidden',rows.length>0);
+  for(var i=0;i<rows.length;i++){
+    (function(D){
+      var tr=document.createElement('tr');
+      var isPub=D.public_on===true;
+      var paid=String(D.payment||'').toLowerCase().indexOf('confirm')>=0;
+      var acts='';
+      if(!paid)acts+='<button data-a="pay" title="Payment confirm mark karein">✅ Pay</button>';
+      else if(!D.planted_at)acts+='<button data-a="planted" title="Planted mark karein (GPS + tree qisam)">🌱 Planted</button>';
+      if(D.planted_at&&D.status!=='proof-sent')acts+='<button data-a="proof" title="Proof sponsor ko bhej diya">📤 Proof</button>';
+      if(isPub){
+        acts+='<button data-a="unpublish" title="Wall se HATAYEIN (one-click unpublish)">🙈 Unpublish</button>';
+        acts+='<button data-a="pubedit" title="Public fields edit karein">✏️ Wall</button>';
+      }else{
+        acts+='<button data-a="publish" title="Website par public karein — 4 shart check hongi">🌐 Publish</button>';
+      }
+      acts+='<button data-a="note" title="Note likhein">📝</button>';
+      acts+='<button data-a="test" title="'+(D.test?'Test flag hatayein':'TEST flag lagayein — wall/counter se bahar')+'">🧪</button>';
+      acts+='<button data-a="del" title="Delete — sirf test/galat records ke liye">🗑</button>';
+      tr.innerHTML=
+        '<td class="td-date">'+esc(D.created_at||'')+'</td>'+
+        '<td class="td-name">'+esc(D.ref||'')+(D.test?'<div style="font-size:10.5px;color:#7c3aed;font-weight:800">🧪 TEST</div>':'')+'</td>'+
+        '<td>'+esc(D.name||'')+'<div style="font-size:11.5px;color:#a5a29b"><a class="tel" href="'+telHref(D.whatsapp)+'">'+esc(D.whatsapp||'')+'</a></div>'+(D.email?'<div style="font-size:11px;color:#a5a29b">'+esc(D.email)+'</div>':'')+'</td>'+
+        '<td>'+esc(D.dedication_type||'')+'<div style="font-size:11.5px;color:#a5a29b">cert: '+esc(D.cert_name||'')+'</div>'+(D.city?'<div style="font-size:11px;color:#a5a29b">📍 '+esc(D.city)+'</div>':'')+(D.occasion_date?'<div style="font-size:11px;color:#a5a29b">🗓 '+esc(D.occasion_date)+'</div>':'')+'</td>'+
+        '<td style="font-size:12px">'+esc(D.package||'')+'</td>'+
+        '<td>'+(paid?'<span class="badge st-approved">Confirmed</span>':'<span class="badge st-pending">Intezar</span>')+'</td>'+
+        '<td>'+(D.planted_at?'<span class="badge st-approved">🌱 '+esc(D.planted_at)+'</span>'+(D.gps?'<div style="font-size:10.5px;color:#a5a29b;max-width:150px;word-break:break-all">GPS: '+esc(D.gps)+'</div>':'<div style="font-size:10.5px;color:#c05621">GPS khali!</div>'):'<span class="badge st-pending">—</span>')+'</td>'+
+        '<td>'+(D.public_consent===true?'<span class="badge st-approved">✅ HAAN</span>':D.public_consent===false?'<span class="badge st-closed">❌ nahi</span>':'<span class="badge st-pending">purani — poochein</span>')+'</td>'+
+        '<td>'+(isPub?'<span class="badge st-approved">🌐 LIVE</span>':'<span class="badge st-closed">OFF</span>')+'</td>'+
+        '<td><div class="dact">'+acts+'</div></td>';
+      tr.querySelectorAll('.dact button').forEach(function(b){
+        b.addEventListener('click',function(ev){ev.stopPropagation();dedAction(D,b.getAttribute('data-a'))});
+      });
+      tb.appendChild(tr);
+    })(rows[i]);
+  }
+}
+function dedPatch(D,body){
+  body.key=D.key;
+  fetch('/api/dedication',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){return r.json()}).then(function(j){
+    if(!j.ok){alert('Fail: '+(j.error||''));return}
+    if(j.msg)alert(j.msg);
+    loadDeds();
+  }).catch(function(){alert('Network masla — dobara koshish karein')});
+}
+function curMonth(){return new Date().toLocaleString('en-US',{month:'long',year:'numeric'})}
+var TYPE_WALL_LABEL={'Apne Naam':'Apne Naam','Walidain ke Naam':'Walidain','Marhoom ki Yaad':'Yaad-e-Marhoom','Birthday':'Birthday Tree','Shaadi':'Shaadi','Dost ko Gift':'Gift'};
+function dedAction(D,a){
+  if(a==='pay'){dedPatch(D,{action:'payment-confirm'});return}
+  if(a==='planted'){
+    var when=prompt('Plantation ki tareekh (YYYY-MM-DD — khali chhorein to aaj):','');if(when===null)return;
+    var gps=prompt('GPS coordinates (ZAROORI — Google Maps se copy karein, misaal: 31.1234, 73.5678):','');if(gps===null)return;
+    if(!String(gps).trim()){alert('GPS ke baghair planted mark NAHI hota — proof ki shart hai (sponsor ko GPS wada kiya gaya hai).');return}
+    var tt=prompt('Tree ki qisam (misaal: Kikar, Neem, Amaltas, Sukh Chain):','');if(tt===null)return;
+    dedPatch(D,{action:'planted',planted_at:when.trim(),gps:gps.trim(),tree_type:tt.trim()});
+    return;
+  }
+  if(a==='proof'){dedPatch(D,{action:'proof-sent'});return}
+  if(a==='publish'){
+    /* 4 SHART — endpoint bhi check karta hai, UI pehle rokta hai */
+    if(D.public_consent!==true){alert('IJAZAT NAHI HAI — ye dedication public NAHI ho sakti.\n\nPurani lead ho to WhatsApp par aik line ki ijazat lein, phir record par consent update karein.');return}
+    if(String(D.payment||'').toLowerCase().indexOf('confirm')<0){alert('Payment abhi CONFIRM nahi hui — pehle ✅ Pay karein.');return}
+    if(!D.planted_at){alert('Tree abhi PLANTED nahi — pehle 🌱 Planted mark karein (asli photo + GPS ke sath).');return}
+    var isBday=D.dedication_type==='Birthday';
+    var nm=prompt('WALL PAR PUBLIC NAAM (wall par yahi dikhe ga):'+(isBday?'\n\n⚠️ BACHAY KI BIRTHDAY — sirf PEHLA naam. Poora naam aur birth date KABHI nahi.':''),D.pub_name||D.cert_name||'');
+    if(nm===null)return;nm=nm.trim();if(!nm){alert('Naam khali hai — publish nahi hota');return}
+    var ct2=prompt('SHEHAR/ILAQA (public):',D.pub_city||D.city||'');if(ct2===null)return;
+    var pl2=prompt('PLANTS ki tadaad (public):',D.pub_plants||'1');if(pl2===null)return;
+    var mo2=prompt('MAHINA + SAAL (public) — misaal: November 2026:',D.pub_month||curMonth());if(mo2===null)return;
+    var ph2=prompt('PHOTO URL (optional — sirf WOHI asli plantation photo jo sponsor ko bheji gayi thi; AI/stock BILKUL nahi):',D.pub_photo||'');if(ph2===null)return;
+    if(D.test!==true&&!confirm('Wall par publish pakka?\n\nNaam: '+nm+'\nType: '+(TYPE_WALL_LABEL[D.dedication_type]||D.dedication_type)+'\nShehar: '+(ct2.trim()||'—')+'\nPlants: '+(pl2.trim()||'1')+'\nMahina: '+(mo2.trim()||curMonth())+'\n\nWall par in fields ke ilawa KUCH nahi jayega (phone/email/raqam/GPS kabhi nahi).'))return;
+    dedPatch(D,{action:'publish',pub_name:nm,pub_type:TYPE_WALL_LABEL[D.dedication_type]||D.dedication_type||'Dedication',pub_city:ct2.trim(),pub_plants:pl2.trim(),pub_month:mo2.trim()||curMonth(),pub_photo:ph2.trim()});
+    return;
+  }
+  if(a==='unpublish'){
+    if(!confirm('Wall se hata dein? (One-click unpublish — record dashboard mein mehfooz rahega)'))return;
+    dedPatch(D,{action:'unpublish'});return;
+  }
+  if(a==='pubedit'){
+    var nm2=prompt('PUBLIC NAAM edit:',D.pub_name||D.cert_name||'');if(nm2===null)return;
+    var ct3=prompt('SHEHAR edit:',D.pub_city||D.city||'');if(ct3===null)return;
+    var pl3=prompt('PLANTS edit:',D.pub_plants||'1');if(pl3===null)return;
+    var mo3=prompt('MAHINA + SAAL edit:',D.pub_month||curMonth());if(mo3===null)return;
+    var ph3=prompt('PHOTO URL edit:',D.pub_photo||'');if(ph3===null)return;
+    dedPatch(D,{action:'pubedit',pub_name:nm2.trim(),pub_city:ct3.trim(),pub_plants:pl3.trim(),pub_month:mo3.trim(),pub_photo:ph3.trim()});
+    return;
+  }
+  if(a==='note'){
+    var v=prompt('Note (sirf dashboard ke liye — wall par nahi jata):',D.notes||'');if(v===null)return;
+    dedPatch(D,{action:'notes',notes:v.trim()});return;
+  }
+  if(a==='test'){
+    if(D.test){
+      if(!confirm('TEST flag hatayein? Phir ye asli record ki tarah process hoga.'))return;
+      dedPatch(D,{action:'unflag-test'});
+    }else{
+      if(!confirm('TEST flag lagayein? Ye record wall/counter se hamesha bahar rahega.'))return;
+      dedPatch(D,{action:'flag-test'});
+    }
+    return;
+  }
+  if(a==='del'){
+    if(!confirm('PAKKA delete? '+ (D.ref||'') +' hamesha ke liye remove ho jayega. (Sirf test/galat records ke liye — asli sponsor record kabhi delete na karein)'))return;
+    if(!confirm('Aakhri tasdeeq — delete?'))return;
+    fetch('/api/dedication?key='+encodeURIComponent(D.key),{method:'DELETE'})
+    .then(function(r){return r.json()}).then(function(j){if(j.ok)loadDeds();else alert('Fail: '+(j.error||''))})
+    .catch(function(){alert('Network masla — dobara koshish karein')});
+    return;
+  }
 }
 
 /* ---------- v1.0.11 Green Heroes ---------- */

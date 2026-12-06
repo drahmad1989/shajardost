@@ -28,9 +28,6 @@ function getWA() {
   }
   const host = window.location.hostname.replace('www.', '');
   const defaults = {
-    'birdnest.pk':'923360000597','pattoki.pk':'923360000597',
-    'podayonline.com':'923360000597','gardeningtools.pk':'923360000597',
-    'seedballs.pk':'923360000597','shajardost.com':'923360000597',
     'digitalkasur.com':'923713097977','tarteelstudio.org':'923713097977',
   };
   return defaults[host] || '';

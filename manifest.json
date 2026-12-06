@@ -10,7 +10,7 @@
   "lang": "en-PK",
   "icons": [
     {
-      "src": "/assets/images/Shajardost-logo.svg",
+      "src": "/assets/images/Shajardost-logo.svg?v=2",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"

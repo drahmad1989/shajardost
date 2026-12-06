@@ -10,7 +10,13 @@
  *   - Old records bina district ke bhi poora chalte hain (public: district='').
  *   - Public summary figures client-side same public data se banti hain — ONE source of truth.
  *
- * GET  ?public=1            → sirf approved/matched/fulfilled (public fields only)
+ * v1.0.27: Plant Link types — 'link-need' (ghar ki demand, KABHI public nahi —
+ *   sirf admin matching) aur 'link-have' (giver offer — admin approve kare tab
+ *   bhi sirf ANONYMOUS public: city + plants; naam/phone/email/sponsor kabhi
+ *   nahi). Dono 'demand:' prefix ke sath hi store hote hain — approve/reject/
+ *   match flow reuse. Naya 'purpose' field (institutional demands).
+ *
+ * GET  ?public=1            → sirf approved/matched/fulfilled, type link-need hamesha exclude (public fields only)
  * GET   (admin)             → sab demands (phone included) + stats
  * GET  ?key=demand:...      → single (admin)
  * POST  (admin)             → manual add {type:'demand'|'supply', name, city, district, phone, plants, qty, detail, approve}
@@ -24,7 +30,7 @@ import { json, isAuthed, unauthorized } from '../lib/auth.js';
 const KRE = /^demand:[0-9]+:[a-f0-9]+$/;
 const PUBLIC_STATUSES = ['approved', 'matched', 'fulfilled'];
 const STATUSES = ['pending', 'approved', 'matched', 'fulfilled', 'rejected'];
-const CAP = { name: 80, city: 60, district: 40, phone: 40, plants: 150, qty: 40, detail: 1500, public_detail: 1500, source: 120, cost: 40, sponsor: 60 };
+const CAP = { name: 80, city: 60, district: 40, phone: 40, plants: 150, qty: 40, detail: 1500, public_detail: 1500, source: 120, cost: 40, sponsor: 60, purpose: 60 };
 
 function clean(v, cap) {
   return String(v == null ? '' : v).trim().slice(0, cap);
@@ -38,9 +44,13 @@ function hex4() {
   return [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-/* Phone-like runs (03xx-xxxxxxx, +92..., 0300 1234567, 11-digit etc) public text se nikal do */
+/* Phone-like runs (03xx-xxxxxxx, +92..., 0300 1234567, 11-digit etc) public text se nikal do.
+ * v1.0.29: URLs (photo/video links) pehle token mein — warna link ke digits bhi scrub ho jate. */
 function scrub(t) {
-  return String(t == null ? '' : t).replace(/(\+?\d[\d\s\-().]{7,}\d)/g, '[number hidden]');
+  var urls = [];
+  var s = String(t == null ? '' : t).replace(/https?:\/\/[^\s<>"']+/g, function (m) { urls.push(m); return '\u0001' + (urls.length - 1) + '\u0001'; });
+  s = s.replace(/(\+?\d[\d\s\-().]{7,}\d)/g, '[number hidden]');
+  return s.replace(/\u0001(\d+)\u0001/g, function (m, i) { return urls[+i] != null ? urls[+i] : ''; });
 }
 
 function meta(d) {
@@ -71,18 +81,24 @@ async function listAll(kv, cap) {
 }
 
 function publicView(d) {
+  /* v1.0.27: link-have ANONYMOUS — naam/sponsor kabhi public nahi (city + plants hi kaafi).
+   * link-need yahan tak pahunchta hi nahi (GET filter + yahan defence-in-depth). */
+  const isLinkHave = d.type === 'link-have';
   return {
     key: d.key,
-    ref: 'FP-' + (d.key || '').slice(-4).toUpperCase(),
-    type: d.type === 'supply' ? 'supply' : 'demand',
-    name: clean(d.name, 80) || '(naam nahi)',
+    /* v1.0.29: public_ref (SD-XXXXXX, form submission par user ko diya gaya) pehle —
+     * wall + email + screen teeno par EK hi reference. Purane records fallback FP-/PL-. */
+    ref: d.public_ref || (isLinkHave ? 'PL-' : 'FP-') + (d.key || '').slice(-4).toUpperCase(),
+    type: d.type === 'supply' ? 'supply' : (isLinkHave ? 'link-have' : 'demand'),
+    name: isLinkHave ? '' : (clean(d.name, 80) || '(naam nahi)'),
     city: clean(d.city, 60),
     district: clean(d.district, 40),
+    purpose: isLinkHave ? '' : clean(d.purpose, 60),
     plants: clean(d.plants, 150),
     qty: clean(d.qty, 40),
     detail: scrub(d.public_detail || d.detail || ''),
-    cost: clean(d.cost, 40),
-    sponsor: clean(d.sponsor, 60),
+    cost: isLinkHave ? '' : clean(d.cost, 40),
+    sponsor: isLinkHave ? '' : clean(d.sponsor, 60),
     status: d.status,
     ts: d.ts || 0,
     approved_ts: d.approved_ts || null
@@ -93,10 +109,11 @@ export async function onRequestGet({ request, env }) {
   if (!env.LEADS_KV) return json({ ok: false, error: 'KV_NOT_BOUND' }, 503);
   const url = new URL(request.url);
 
-  /* PUBLIC wall — sirf approved entries, phone/email kahin nahi */
+  /* PUBLIC wall — sirf approved entries, phone/email kahin nahi.
+   * v1.0.27: link-need (ghar ki demand) KABHI public nahi — chahe status kuch bhi ho. */
   if (url.searchParams.get('public') === '1') {
     const all = await listAll(env.LEADS_KV, 500);
-    const rows = all.filter(d => PUBLIC_STATUSES.includes(d.status)).map(publicView);
+    const rows = all.filter(d => PUBLIC_STATUSES.includes(d.status) && d.type !== 'link-need').map(publicView);
     rows.sort((a, b) => (b.approved_ts || b.ts) - (a.approved_ts || a.ts));
     return json({ ok: true, demands: rows.slice(0, 300), generated_at: Date.now() });
   }
@@ -137,10 +154,11 @@ export async function onRequestPost({ request, env }) {
   const approve = b.approve === true;
   const rec = {
     key,
-    type: b.type === 'supply' ? 'supply' : 'demand',
+    type: ['supply', 'demand', 'link-have', 'link-need'].includes(b.type) ? b.type : 'demand',
     name,
     city: clean(b.city, CAP.city),
     district: clean(b.district, CAP.district),
+    purpose: clean(b.purpose, CAP.purpose),
     phone: clean(b.phone, CAP.phone),
     plants: clean(b.plants, CAP.plants),
     qty: clean(b.qty, CAP.qty),
@@ -209,7 +227,7 @@ export async function onRequestPatch({ request, env }) {
   }
 
   /* Field edits (admin public text saaf karta hai — phone wagera) */
-  for (const f of ['name', 'city', 'district', 'plants', 'qty', 'detail', 'public_detail', 'cost', 'sponsor']) {
+  for (const f of ['name', 'city', 'district', 'plants', 'qty', 'detail', 'public_detail', 'cost', 'sponsor', 'purpose']) {
     if (b[f] !== undefined) {
       const v = clean(b[f], CAP[f] || 200);
       if ((d[f] || '') !== v) { d[f] = v; hist('edit', f + ' update'); changed = true; }

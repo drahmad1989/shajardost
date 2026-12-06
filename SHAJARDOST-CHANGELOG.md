@@ -1039,37 +1039,466 @@ Owner sawal: "saray projects ki list bna len, aur un ke lye task assigned b tart
 - Email wording owner review kare — catalog.js ek hi jagah hai, ek word badlo to sab emails update
 - Baqi owner-blocked: Waqas/Mirha/Green Meadow calls, hero details ✏️, Bug 7 de-dup
 
-## v1.0.26–v1.0.29 — 2026-10-23 00:30 (Asia/Karachi): RESEND EMAIL LIVE — automatic acknowledgment emails ACTIVE
+## v1.0.26 — 2026-10-23: GOOGLE ADSENSE VERIFICATION + ADS.TXT + RESEND ACTIVATION
 
-Owner ne Resend mein domain add ki (Resend Forge + Cloudflare provider, region ap-northeast-1 Tokyo) — Resend ne Cloudflare OAuth authorization se 3 DNS records KHUD add kiye aur domain 2 minute mein verified ho gaya (agent ka manual DNS step zaroori na raha; agent ne zone inspect kar ke tasdeeq ki). Owner ne API key di → secret set → pehli 2 live form-tests SILENT FAIL hui (na email, na error) → wrangler live-tail debugging se root cause nikala: `context.waitUntil` fire-and-forget Pages Functions mein chal hi nahi raha tha → inline `await` fix → ab har form filler ko foran confirmation email jaati hai.
+Owner ne AdSense review request ki — Google ne site ownership verification + review ke lye code diya. Ye version AdSense code har public page ke <head> mein lagata hai, ads.txt add karta hai, aur sath hi RESEND_API_KEY secret activate karta hai (v1.0.23/v1.0.25 ka dormant email system ab live).
 
 ### Changes
-- **RESEND_API_KEY secret** production par set — email system dormant → LIVE
-- **functions/api/lead.js (321 lines):** (v1.0.28) sendAck ab **inline await** (context.waitUntil is setup mein reliably run nahi hota tha) + `[ack-email]` logs — har lead ke tail mein outcome nazar aata hai (`gate key=set email=yes` → `sent SD-XXXXXX id=...` ya `FAILED`/`resend <status>`); (v1.0.29) Resend fetch par `AbortSignal.timeout(8000)` — Resend slow/hang ho to lead response na atke (AbortError → FAILED log, lead phir bhi save)
-- Intake guarantees UNCHANGED: email fail ho to bhi try/catch lead ko ok:true return karta hai — intake kabhi email ki nazar se fail nahi hota
-- **KV cleanup:** tamam test records admin API se delete — "V1025 Check" lead (v1.0.25), "TEST Volunteer" vol record (v1.0.24), Resend Test B/C(×2)/D/F leads + 5 vol records. Dashboard ab sirf ASLI leads
+- **37 HTML pages:** AdSense verification script `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4526978378838999" crossorigin="anonymous"></script>` har public page ke `</head>` se pehle inject (async — page load slow nahi hota). SKIP: admin.html (private tool, ads ki zaroorat nahi) + googlecf8400cbc1fffc0b.html (Google verification file — byte-exact rehna zaroori)
+- **ads.txt (NEW):** `google.com, pub-4526978378838999, DIRECT, f08c47fec0942fa0` — authorized sellers line, ad inventory protection + AdSense best practice
+- **index.html:** stray `">` fix (line 7 description meta ke baad extra chars — purana minor bug, head parsing clean)
+- **RESEND_API_KEY secret:** owner-provided Resend key CF Pages secrets mein add — v1.0.5 se dormant auto-ack email system ab live: har form filler ko SD-ref wali acknowledgment email (v1.0.25 enriched: projects list + interest block + volunteer pehla task) no-reply@shajardost.com se
+- Code changes ZERO in functions/ — email path pehle se live tha, sirf key active hui
 
 ### Files
-- MODIFIED: functions/api/lead.js (306→321)
-- Scripts: scripts/resend-e2e-v1026.py, scripts/cleanup-v1026.py, scripts/cleanup-v1029.py, scripts/tail-test-v1027.sh (live-tail + test-lead harness)
-
-### Deploy chain (4 deployments — static content bilkul same, sirf functions/api/lead.js badla)
-- v1.0.26 = b1b753c1 (RESEND_API_KEY secret bind)
-- v1.0.27 = 22234fec (sendAck response logging — waitUntil ab bhi dead tha)
-- v1.0.28 = bd7f5315 (**inline await + gate diagnostic — PEHLI LIVE EMAIL**)
-- v1.0.29 = d9a28f30 (8s timeout — **FINAL, live-proven**) — rollback target: v1.0.25=5e26ac3c
+- MODIFIED: 37 HTML pages (1 line each — AdSense script)
+- NEW: ads.txt
+- MODIFIED: index.html (stray fix + AdSense)
+- MODIFIED: CF Pages secret RESEND_API_KEY (dashboard-level, not in repo)
 
 ### Verification
-- [x] Zone inspect: send + rsend CNAMEs (forge.rmta.net) aur resend._domainkey TXT Resend Forge ne add kiye; `_dmarc` TXT (`v=DMARC1; p=none`) pehle se mojood; legacy MX/SPF/ftp records (purana PHP-era mail server) UNTOUCHED — Resend ka return-path alag rsend subdomain par hai, koi conflict nahi
-- [x] Direct Resend API test → TEST 1 email accepted (id 01a16503)
-- [x] Live tail proof: v1.0.28 par `[ack-email] sent SD-9F316E id=01a16510` aur final v1.0.29 par `[ack-email] gate key=set(len=36) email=yes` + `sent SD-854E55 id=01a16512`
-- [x] Resend log: 3 emails `no-reply@shajardost.com → ahmad22mao@gmail.com` (19:08/19:22/19:24 UTC) — v1.0.25 ka rich template (task box + projects list) live chala
-- [x] Lead intake regression: volunteer → lead + vol record + email, ok:true; honeypot/rate-limit untouched
-- [x] Post-cleanup KV: 5 asli leads (Muhammad Ahsan Iqbal [NEW], Green Meadow, Mirha, Waqas, Daniel-spam) — 0 test records, 0 test vols
-- [x] Live pages 200 (/, /donate, /volunteer, /free-plants, /mission-fifty) | IndexNow 4 URLs → 200
+- [x] 37/37 pages mein exactly 1 adsbygoogle script (local grep)
+- [x] admin.html + googlecf8400cbc1fffc0b.html untouched
+- [x] node --check functions unchanged
+- [ ] Live: curl homepage + ads.txt + blog page (deploy ke baad)
+- [ ] Live: Resend direct API test + /api/lead auto-ack test
 
-### Open items
-- Owner: ahmad22mao@gmail.com inbox mein 3 test emails check karein (TEST 1 / SD-9F316E / SD-854E55) — spam folder bhi; spam mein gain to "Not spam" + no-reply@shajardost.com contacts add
-- **NAYA REAL LEAD:** Muhammad Ahsan Iqbal (Volunteer) 20 Oct se dashboard mein 'new' para hai — 24hr rule ke mutabiq CALL karein
-- Weekly owner-report email (cron.js) ab isi key se chal sakta hai — owner chahen to activate
-- Baqi owner-blocked: Waqas/Mirha/Green Meadow calls, hero details ✏️, Bug 7 de-dup
+## v1.0.27 — 2026-10-28: FREE PLANTS POLICY + PLANT LINK (NEW MATCHING SERVICE)
+
+Owner ki 2 requirements: (1) team ke direct muft ped sirf public jagahon (school, hospital, qabristan, mosque, park) + team members ko — ghar ke liye nahi; (2) naya feature Plant Link — jis ke ghar ke liye plants chahiye unhe qareeb ke logon ke extra plants se team manually link karegi (Karachi example: requester ko member se link kar ke pickup karwana). Owner ne 5 decisions diye: wall sirf public places, team-manual matching, offers anonymous public, Green Hero option givers ke liye, minimal form fields.
+
+### Changes
+- **free-plants.html (RESTRUCTURED):** (1) naya "Who Gets Free Plants?" policy section — 2 rules (public places / team members) + home-users ke liye Plant Link pointer; (2) NAYA Plant Link section — Karachi-wali example, 3 steps (batao → link karein → khud pick karo), honest promise (no guarantee / pickup only / bridge-not-seller), DO naye forms: "🏠 I Need Plants" (plNeedForm) + "🎁 I Have Extra Plants" (plHaveForm — greenhero consent + anonymous-wall consent); (3) institutional request form mein required "purpose" select (School/Hospital/Graveyard/Mosque/Park/Other public/Team member); (4) hero + meta title/description + wall copy naye policy ke mutabiq; (5) wall filter button "🎁 Plant Link Offers" + renderer ka anonymous offer card (naam ki jagah "🌿 Plant Giver 📍 city", chip Available/Linked/Given, CTA "Want These? Call Us", ref PL-xxxx) + demand cards par 🎯 purpose badge
+- **functions/api/lead.js:** Plant Link routing demand se PEHLE (link forms bhi /free-plants se aate hain) — interest "Plant Link Need/Have" → type 'link-need'/'link-have' records (demand: prefix hi — admin ek table). greenhero consent capture (regex-safe). Demand record mein naya purpose field. GOLDEN RULES comments: link-need kabhi public nahi; link-have approve par bhi sirf anonymous
+- **functions/api/demands.js:** public GET link-need ko HAMESHA exclude (chahe status kuch ho); publicView link-have ANONYMOUS (name/sponsor/cost empty, ref PL-), naya purpose field (CAP 60 + PATCH edits + manual POST whitelist link types)
+- **functions/lib/catalog.js:** 2 naye email blocks — need (24-48h call/pickup/no-guarantee/privacy) + have (shukriya/Green Heroes ijazat/anonymous) — link blocks demand-block se pehle (warna /free-plants source wala block fire ho jata); free-plants block mein public-places policy + Plant Link pointer; PROJECTS list "Free Plants + Plant Link" updated (sab auto-ack emails mein)
+- **admin.html:** Free Plants table ab Plant Link bhi — type icons (🌱 demand / 📦 supply / 🏠 need / 🎁 offer), type filter select, link-need ka 🔗 Linked ✓ action (pending par hi — approve nahi hota), match prompt alag (giver naam — record-only), approve alert link-have ke liye "ANONYMOUS list" wording, purpose 🎯 display, manual entry mein link types
+
+### Files
+- MODIFIED: free-plants.html (311→~380 lines), admin.html, functions/api/lead.js (+71), functions/api/demands.js, functions/lib/catalog.js (+32)
+- Scripts: scripts/test-plantlink-v1027.mjs (NEW harness)
+
+### Verification
+- [x] node --check: lead.js + demands.js + catalog.js clean
+- [x] Harness 56/56: email blocks (need/have/demand policy + regressions), routing order, record types, metadata, link-need public exclusion, anonymous publicView (name/sponsor/cost empty, no phone/email ever), PL- ref, purpose CAP/edits/POST, 3 forms + interests + greenhero + honeypot, renderer anonymous branch, admin actions/filter, AdSense intact, DeraTalk-only
+- [ ] Live: form submissions + privacy check + auto-ack emails (deploy ke baad)
+
+## v1.0.33 — 2026-11-10: DEDICATE-A-TREE — "NAAM KE SATH TREE" (Owner Phase 2 revised brief)
+
+Owner ne naam-dedication ke liye NAYA alag page ka hukam diya (purana plan: /sponsorship par sections — CANCEL; /sponsorship bilkul untouched: title/form/sections same). Naya page: /dedicate-a-tree.html — apna naam / walidain / marhoom / birthday / shaadi / dost ko gift dedications, sponsor conversion (shoq hai, jagah nahi).
+
+### Changes
+- **dedicate-a-tree.html (NEW):** Title "Plant a Tree in Your Name in Pakistan | ShajarDost" · H1 "Ek Darakht, Aap ke Naam — Plant a Tree in the Name of Someone You Love" (sirf 1 H1) · canonical self · FAQPage schema (5 sawal, sirf asal facts) · sections isi tarteeb: Hero (waada: "Aap ke paas jagah nahi? Hum lagayen ge, aap ke naam ke sath") → Apne Naam → Walidain (zinda + marhoom) → Birthday Gift Tree → Yaad-e-Marhoom/Esal-e-Sawab (adab: koi sawab guarantee nahi) → Shaadi/Naya Ghar → Qeemat (Starter Rs. 500 numayan, wahi /donate rates Rs 500–10,000 — koi nayi pricing nahi) → Proof (naam-tag ASLI photo + GPS + certificate — AI/stock kabhi nahi) → FAQ → Form
+- **functions/api/dedication.js (NEW):** public POST intake — honeypot + soft rate limit (20/hr fail-open) + validation (type: 6 options, package: 4 official rates) · sequential ref SD-NAME-001+ (KV counter 'dedication:counter') · record 'ded:*' LEADS_KV mein + lead record bhi (owner dashboard "Naam Dedication — SD-NAME-XXX" dikhta hai, Day-1 follow-up engine chalega) · Resend ack email sponsor ko (24h payment confirmation promise — 7-din proof waada OWNER CONFIRMATION KE BAAD hi live hoga, abhi nahi likha)
+- **donate.html:** rate-chart ke baad ek slim gradient banner "Naya — Dedicate a Tree →" (title/meta/H1 bilkul same — cannibalization zero)
+- **sitemap.xml:** /dedicate-a-tree add (34 → 35 URLs) · **search-index.json:** 36 pages (group 'Dedicate')
+- Guardrails: "Zakat" lafz page par 0 dafa · proof mein sirf asli site photos (national-record, mission-50, green-scouts-school) · payment sirf official JS Bank/Zindigi (M Ahmad, 0333-3197977) · koi naya number/daawa nahi
+
+### Files
+- NEW: dedicate-a-tree.html + functions/api/dedication.js
+- MODIFIED: donate.html (banner section), sitemap.xml, search-index.json (rebuilt)
+- Keyword sheet: #105–117 target /sponsorship → /dedicate-a-tree + Page Map 34 pages (scripts/build-keyword-master.py, QA passed)
+- Certificate sample: download/SHAJARDOST-CERTIFICATE-SAMPLE.html + .png (owner approval pending)
+
+### Verification
+- [x] Deploy: Cloudflare Pages success (Functions bundle upload)
+- [x] Live /dedicate-a-tree: HTTP 200, title/H1/canonical exact, 1 H1 only, meta exact
+- [x] Live sitemap: 35 URLs; /donate banner live; search-index 36 pages
+- [x] Form API test: SD-NAME-001 + SD-NAME-002 sequence ok; galat type reject ("dedication ki type chunein") — 2 TEST records KV mein (Owner delete kar sakta hai)
+- [x] Guardrails live: Zakat 0, '7 din' waada 0, 24-ghante promise 7 dafa (wahi /donate wala), JS Bank/Zindigi 3 dafa
+- [ ] Owner: GSC Request Indexing /dedicate-a-tree (brief ke mutabiq owner khud) + 7-din proof waada confirm kare to add + certificate sample approve
+
+---
+
+## v1.0.34 — 2026-11-21: DEDICATION WALL — "RECENT DEDICATIONS — NAAM WALE DARAKHT" (Owner faisla: HAAN, sakht sharaait ke sath)
+
+Owner ka faisla: dedication leads WEBSITE PAR public ho sakti hain — magar 4 shart (payment confirmed + planted + ijazat + owner toggle), auto-publish BILKUL nahi, privacy whitelist, bachon ki birthday sirf pehla naam, 24h hatwane ki line, counter sirf planted, test records kabhi nahi. Owner ki final list aane tak AIK BHI asli lead public NAHI (wall abhi khali).
+
+### Changes
+- **functions/api/dedication.js (v2):** form intake mein `city` + `public_consent` (checkbox, default FALSE) save · **GET ?public=1** — public wall endpoint (SIRF whitelisted fields: name/type/city/plants/month/photo — phone/email/raqam/GPS/ref/date kabhi nahi) + `planted_named` counter (sirf planted, test bahar) · 4-shart `wallEligible()` gate endpoint par bhi (public_on + consent + payment confirmed + planted) · **PATCH admin** actions: payment-confirm / planted (GPS + tree_type zaroori, pub defaults auto) / proof-sent / publish / unpublish / pubedit / notes / flag-test / unflag-test · **DELETE admin** (test records) · test:true records wall/counter se hamesha bahar · `preview_test=1` param sirf test records dikhata hai (verification ke liye)
+- **dedicate-a-tree.html:** naya section "Recent Dedications — Naam Wale Darakht" (Proof section ke baad) — JS fetch render (XSS-escaped), counter "Ab tak __ naam wale darakht lagaye ja chuke hain", khali state ("Pehli dedications jald yahan zahir hongi…"), privacy note (sirf naam/type/shehar), hatwane ki line (0333-3197977 WhatsApp — 24 ghante) · form mein **Shehar/Ilaqa (optional)** field + **Ikhtiyari Ijazat checkbox (default UNCHECKED)** — na chunein to 100% private
+- **admin.html:** NAYA view "🌿 Dedications" — stats (Total/Naye/Confirmed/Planted/Ijazat/Wall par Live) · 4-shart safety strip · filters (Naye/Payment/Planted/Proof/Wall par/🧪Test) + search · har row: ✅Pay / 🌱Planted (GPS zaroori) / 📤Proof / 🌐Publish (4-shart UI gate + confirm dialog, Birthday par pehla-naam warning) / 🙈Unpublish (one-click) / ✏️Wall edit / 📝Note / 🧪Test flag / 🗑Delete · IJAZAT column (HAAN/nahi/purani) + WALL OFF/LIVE badge + TEST badge
+
+### Files
+- MODIFIED: functions/api/dedication.js, dedicate-a-tree.html, admin.html
+- Keyword xlsx: #105–117 targets /dedicate-a-tree verify hui (7 sheets, audit/validate passed) — koi change nahi
+- download/SHAJARDOST-DEDICATION-LEADS-LIST.xlsx (NEW — owner ki list: 3 TEST records, 0 asli, 0 wall-eligible)
+
+### Verification
+- [x] Live /dedicate-a-tree: HTTP 200, wall section + checkbox (default unchecked) + shehar field + hatwane ki line — browser-verified
+- [x] Public wall: `{"ok":true,"items":[],"planted_named":0}` — KHAALI (koi lead public nahi)
+- [x] Admin GET bina login: 401 ✓
+- [x] E2E (scripts/ded-wall-e2e-v1034.mjs): 3 gates BLOCK (bina ijazat / bina payment / bina planted) ✓ · publish → test flag par public wall KHAALI ✓ · whitelist leak-check clean ✓ · one-click unpublish ✓
+- [x] Naya form fields test: SD-NAME-003 (city + consent = save ✓) — TEST flagged
+- [x] Purane test records (SD-NAME-001/002) par bhi TEST flag (backup: scripts/ded-backup-001-002.json)
+- [x] IndexNow: 14 URLs submitted, HTTP 200
+- [ ] Owner: pehli asli dedication aane par list Owner ko bheji jayegi — Owner confirm karega tab hi publish (us se pehle z.ai rukega)
+
+## v1.0.35 — 2026-11-21: CERTIFICATE APPROVED — "SPONSER" → "SPONSOR" SPELLING FIX (Owner ka hukum: "is ke baad certificate final/approved hai")
+
+Owner ne certificate sample dekh kar sirf aik ghalti flag ki: certificate par "SPONSER" likha hai — sahi spelling "SPONSOR". Yehi ghalti live dedication form par bhi thi (Owner ne nahi dekhi thi) — wahi bhi isi deploy mein theek ki.
+
+### Changes
+- **download/SHAJARDOST-CERTIFICATE-SAMPLE.html:** field label "Sponser" → "Sponsor" + paigham line "sponser ka paigham" → "sponsor ka paigham" (2 jagah) · PNG preview dobara generate (cert-shot.py)
+- **dedicate-a-tree.html (LIVE):** form label "Sponser ka Naam *" → "Sponsor ka Naam *" — display-only label, input name="name" waisa hi (zero functional risk)
+- **functions/api/dedication.js:** validation error "sponser ka naam zaroori hai" → "sponsor ka naam zaroori hai" (form par user ko dikhta hai — showErr)
+
+### Files
+- MODIFIED: download/SHAJARDOST-CERTIFICATE-SAMPLE.html, download/SHAJARDOST-CERTIFICATE-SAMPLE.png, dedicate-a-tree.html, functions/api/dedication.js
+- NAHI chheda: admin.html Free-Plants demand wall ke "Sponser" strings (sirf admin dekhta hai, public wall sahi "Sponsor" render karta hai) — Owner bole to agli deploy mein
+
+### Verification
+- [x] Certificate PNG crop visual check: "SPONSOR" sahi render (CSS uppercase)
+- [x] Deploy: Cloudflare Pages complete (2026-11-21)
+- [x] Live /dedicate-a-tree: "Sponsor ka Naam" 1 hit, "sponser" 0 hits, wall section + privacy line mojood, HTTP 200
+- [x] API public: {"ok":true,"items":[],"planted_named":0} — wall khaali, counter 0 (bilkul theek, koi lead public nahi)
+- [x] Certificate status: FINAL / APPROVED (Owner ka lafzi hukum)
+- Asli leads: ZERO — dashboard mein sirf 3 TEST records (SD-NAME-001/002/003). Agla qadam leads ka is system tak aana (FB post + WA status + WA inquiries ko form link)
+
+## v1.0.35b — 2026-11-29: OWNER KE HUKUM PAR — FREE PLANTS WALL PUBLISH (content-ops, koi code change nahi)
+
+Owner ka hukum: "leads dekh kr thek sy unko public kro jo public krnay wali cheez hy — dono sides (extra plants dene wale + free plants mangne wale)".
+
+### Kya kiya
+- BACKUP pehle: scripts/demands-backup-20261129.json (poore 10 demand records, KV REST)
+- REVIEW: 6 pending (2 demand + 5 link-need), 4 approved, 0 link-have/supply; dedication leads 0
+- 2 pending demand site ke apne PATCH /api/demands action=approve se public (official history ke sath):
+  - SD-9E87C8 — M Ruman, Burewala (Vehari) — 50 shade trees (Neem, Bakain, Ber) — "Shade trees for public"
+  - SD-99D90D — Khallas Sajid, Sahiwal — 10 saya-dar-darakht (Neem, Jaman, Conocarpus)
+- Wall ab 6 approved requests dikhati hai (4 purani: Aleena Asad, Wajiha, Mrs Asad, S.M Ibrahim Ali + 2 nayi)
+
+### Verification
+- [x] Public wall: 6 items, approved_ts order sahi, page JS shape match (j.demands), cache no-store / DYNAMIC — visitors ko foran nazar
+- [x] Privacy: user-facing fields par phone/email scan SAF; link-need public 0 (API by-design exclude); "leak" flags sirf timestamps/internal keys ke fragments the (false positive)
+- [x] Giver side: 0 leads — link-have form se aaj tak kisi ne extra plants offer nahi ki
+
+### Rule qaim raha
+- link-need (ghar ke pouday — Raffay/Aleena/Faisal/Ibrahim): private matching, KABHI wall par nahi (Owner ka pehla faisla + records mein ghar/area details)
+- Dedication leads hard-stop qaim: pehli asli lead aaye to list Owner ko — Owner confirm kare tab hi wall par
+
+## v1.0.36 — 2026-11-30: PATTOKI.PK + SHAJARDOST — SARI LEADS MASTER LIST + EMAIL MAPPING (Owner/Muse ke liye audit)
+
+Owner ka hukum: dono sites ki sari leads ki detailed list (xlsx), SD-related mark, email mapping report, kuch delete nahi, duplicates mark, kisi lead ko rabta nahi.
+
+### Audit result
+- shajardost.com: POORA data pehli baar scan hua — leads dashboard (35) + demands KV (10) + dedication KV (4) + volunteers (9) + mission50 (0) + heroes (0) = 36 rows list mein (duplicates merged-marked), 21 asli alag log, 3 TEST, 1 SPAM
+- NAYA pata: SD-NAME-004 — Aamna (Karachi, 03232221986) Marhoom ki Yaad dedication, Starter Rs 500, payment pending, ijazat NAHI (kabhi public nahi hogi) — 29 Nov 22:54 aayi
+- pattoki.pk: 0 form leads — SAARE 4 forms (home lead + newsletter, /contact, /shop) ka access_key = "YOUR_WEB3FORMS_ACCESS_KEY_HERE" placeholder → Web3Forms reject → koi email kahin nahi gaya; koi Functions/KV/backend nahi (pattoki-pk Pages project is CF account par hai, koi binding nahi); asli sources: WhatsApp / DeraTalk widget / cPanel webmail (owner check)
+- Email mapping: shajardost ke 14 form pages = EK hi Web3Forms key (7aa21f97) → sab emails EK hi inbox (owner ki maloomat: pattokidotpk@gmail.com — code mein email nahi likha, tasdeeq web3forms dashboard se) + har form ka KV backup dashboard par (independent, is liye kuch gum nahi) · shajardostcom@gmail.com se koi form linked NAHI · RESEND_API_KEY band · "koi lead kahin chupke ja rahi hai" — NAHI
+
+### File
+- download/SHAJARDOST-PATTOKI-ALL-LEADS-2026-11-29.xlsx (Sheet1 pattoki.pk + Sheet2 ShajarDost + Sheet3 Email Mapping) — recalc/audit/scan/validate sab clean (exit 0)
+- Duplicates marked (delete NAHI): Rehan x2, Wania x2, Umar 2 forms, Faisal Khalil 2 forms, Ibrahim 2 formats same phone, Aleena Asad 3 records, Aamna 3 records, Mrs Asad=Wajiha Adnan same phone, Marcus Palmer phone = SPAM lead (Daniel Wright) se match
+- Backups: scripts/sd-leads-full-20261129.json, sd-volunteers-full-20261129.json, sd-dedication-full-20261129.json, demands-backup-20261129.json
+
+### Rules
+- Kisi lead ko rabta NAHI kiya · kuch delete nahi hua (sirf parha) · test records qaim (TEST marked)
+
+## [v1.0.36] — 2026-12-02 (Asia/Karachi) — /membership PREVIEW (LIVE NAHI — owner approval pending)
+
+### Brief 1 (Membership — Founding 1,000) — Muse/owner ke approved copy se banaya
+
+### Kya hua
+- NAYA PAGE: shajardost-com-repo/membership.html — "ShajarDost Membership — Founding 1,000"
+  - Hero (asli mission-50 photo) + Live Members Counter + 3 steps + Official Register form + Founding Wall
+  - Counter: /api/members fetch → ready+number mile to ASLI ginti; warna fallback text "Founding 1,000 — registration jaari hai" (jhooti ginti code level par mumkin hi nahi)
+  - Form: Google Form iframe (Muse ka official register — URL owner/Muse di), approved text verbatim upar (SD-M-xxxxx / 24–48 ghante / 0333-3197977)
+  - Founding Wall: dedication-wall pattern — sirf consent wale naam, esc() XSS guard, API na ho to empty-note ("Naam sirf ijazat ke sath")
+- NAYA API: functions/api/members.js — READ-ONLY GET; LEADS_KV key 'member:register' parhta hai ({total, updated, wall[]}); key nahi → {ok:true,ready:false}; sirf whitelisted fields (m/name/city/joined) bahar; no-store; koi intake NAHI (registration sirf Google Form par)
+- sitemap.xml: /membership added (lastmod 2026-12-02, priority 0.8, weekly)
+- Muse data import (future): Sheet se JSON ban kar LEADS_KV 'member:register' par likhna — koi naya KV binding ya dashboard config NAHI chahiye
+
+### Limits (jaan boojh kar)
+- Nav/header/footer kisi PURANE page mein change NAHI (blast radius = sirf nayi files; nav link owner approval ke baad optional)
+- Live deploy NAHI kiya — preview sirf local render + screenshots (owner ka hukm: "Pehle preview dikhao, live owner ki manzoori ke baad")
+
+### Verification
+- [x] members.js node --check clean (ESM) · sitemap XML valid · div balance 36/36 · section 5/5
+- [x] iframe 200 + frame title "ShajarDost Membership — Founding 1,000 (Official Register)" (97KB render)
+- [x] Counter fallback verified in browser: 'Founding 1,000 — registration jaari hai' · wall empty-note visible
+- [x] Zakat 0 · carbon 0 · wa.me sirf official 923333197977 (free-plants wala live pattern)
+- [x] Previews: download/MEMBERSHIP-PREVIEW-desktop.png / -mobile.png / -form-section.png / -mobile-hero.png
+
+### Deploy (owner approval ke BAAD hi)
+- cd /home/z/my-project/shajardost-com-repo && CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npx wrangler pages deploy . --project-name=shajardost-com --branch=main
+
+### Rules
+- Koi purana URL/URL-structure change nahi · koi lead/contact nahi · koi jhooti ginti nahi (code level par block)
+
+## [v1.0.37] — 2026-12-02 (Asia/Karachi) — Brief 4: Web3Forms Key Swap (LOCAL — live deploy pending owner confirmation)
+
+### Kya hua (owner ke corrected brief ke mutabiq)
+- Old key (7aa21f97-… — pattokidotpk@gmail.com wali) → New key (2e25efc0-… — Web3Forms label "ShajarDost Forms", recipient shajardostcom@gmail.com) — SIRF value replace, koi subject/rate/content change NAHI
+- 17 form instances / 14 pages: index(2: donation+newsletter), free-plants(3: need/offer/request), buy-plants, contact, csr, dedicate-a-tree, donate, green-heroes, green-scouts, mini-nursery, mission-fifty, miyawaki-forest, sponsorship, volunteer
+- Verification: old key *.html=0, functions/=0 · new key instances=17, files=14 · pattoki.pk untouched (0 files) · shajardost-build/ (purana local dir, deployed nahi) untouched
+
+### Test submissions (routing verify — seedha api.web3forms.com par, new key)
+- 17/17 HTTP 200, success=true (script scripts/brief4-test-v1037.py; results scripts/brief4-test-results-v1037.json)
+- Har email subject: "TEST (Brief4) [nn/17] <original subject>" — inbox mein 17 test emails expected on shajardostcom@gmail.com (spam folder bhi check karein)
+- API acceptance = Web3Forms ne queue kar diya; INBOX RECEIPT owner ki ek nazar se confirm hogi
+
+### Status
+- LOCAL repo mein swap ho chuka — LIVE SITE ABHI PURANI KEY PAR HAI (deploy baqi) — usool: pehle confirmation (17 emails inbox check), phir owner ka "karo" → deploy main
+- KV backup path (script.js → /api/lead) key se mutasarir nahi — dashboard ka record pehle jaisa chalta rahega
+
+### Rules
+- pattoki.pk ke 4 placeholder forms ko HAATH nahi lagaya (brief ka NOTE) · koi rate/content change nahi · koi lead contact nahi
+
+### Addendum (2 Dec 2026) — Inbox CONFIRM ho gayi (owner/Muse ne khud check ki)
+- 17/17 test emails shajardostcom@gmail.com par pohanch gayin — 15 Inbox + 2 Spam
+- Spam wale: [08] Free Plants — New Request (fpForm) aur [16] Corporate Sponsor (sponsorship) — LIVE ke baad in do forms ki leads ke liye Spam folder bhi roz dekhna (Gmail filter rule owner-side tajweez: Web3Forms sender "not spam" mark kar dein)
+- Operations Register par note laga: 17 Nov → swap-live tak email leads purani inbox (pattokidotpk), us ke baad shajardostcom
+- Status: LOCAL swap verified + inbox CONFIRMED — baqi sirf owner ka lafzi "karo" → deploy main (membership + key swap aik sath)
+
+## [v1.0.38] — 2026-12-02 (Asia/Karachi) — Brief 2: Projects Page PREVIEW (LIVE NAHI — owner "karo" pending)
+
+### Owner ke deliverables faisla (2 Dec) — bilkul isi tarah implement hua
+- Naam Board: PAKKA WADA — "Har project par sponsor ke naam ka board lagta hai — hamara wada"
+- GPS Record: PAKKA WADA — "Har project ki jagah ka GPS record sponsor ko milta hai — hamara wada"
+- Photo Report: KOI FIXED SCHEDULE NAHI — sirf narm satar: "Plantation ki progress waqt ke sath sponsor ke sath share ki jati hai" + neeche wazeh likha: "Progress sharing koi tay-shuda schedule nahi hai"
+
+### Naya page: projects.html (/projects)
+- Projects Ladder: Grove 50 (from Rs 25,000) / Bagh 100 (Rs 50,000) / Community Forest 500 (Rs 250,000, featured) / Town Forest 1,000 (Rs 500,000) / Mega Miyawaki 10,000 (Rs 5,000,000) — har card par "Final quote site survey ke baad" + note "Starting from = Rs 500/plant bunyadi rate; koi hidden cost nahi" (math verified: n × 500)
+- Corporate offers: Sponsored Forest / Employee Plantation Day / Free Green Survey
+- 3 SEO H2 sections: "Corporate Miyawaki Forest" / "CSR Tree Plantation Pakistan" / (Employee Plantation Day corporate card par) — links csr.html + miyawaki-forest.html
+- Lead form (standard leadForm pattern, NEW key 2e25efc0, subject "Projects / CSR Lead — ShajarDost Projects Page", redirect thank-you, project selector + jagah field)
+- Hero: asli national-record-2018.jpg — proof mein sirf asli photos ka rule
+
+### Donate teaser (ADDITIVE only)
+- donate.html: Rate Chart ke baad ek chhota section "Baray Projects — 50 Se 10,000 Trees Tak" → /projects + /csr links. Rate chart / How-to-Donate / FAQ / baqi sab untouched
+
+### Jaan-boojh kar NAHI badla
+- csr.html (uska reporting timeline Day 0/6/12/36 months pehle se owner-approved hai; "3 mahine" wada wahan nahi hai) · miyawaki-forest.html · nav/header/footer (koi purana page nahi chhera) · koi rate nahi badla (sirf owner ka diya "Starting from Rs 500/plant" copy)
+
+### Verification
+- [x] div 60/60 · section 6/6 · form 1/1 · sitemap valid · /projects added (lastmod 2026-12-02)
+- [x] carbon 0 · zakat 0 · fixed-schedule words (3 mahine/quarterly/three month/monthly report) = 0
+- [x] soft line exact + dono waday exact maujood · new key 1 / old key 0 (projects + donate)
+- [x] Previews: download/PROJECTS-PREVIEW-desktop.png / -form.png / -mobile-hero.png / -donate-teaser.png
+
+### Deploy bundle (owner ke aik "karo" par sab sath)
+- membership page (v1.0.36) + key swap (v1.0.37) + projects page (v1.0.38) — aik hi deploy, phir post-deploy-verify-v1037.sh report
+
+## [v1.0.39] — 2026-12-02 (Asia/Karachi) — LIVE DEPLOY: FULL BUNDLE (owner ka lafzi "kro" mila)
+
+**Pushed by:** Muhammad Ahmad (via Z.ai agent) — owner ka word-by-word "kro" 2 Dec ko mila
+**Live URLs verified:** shajardost.com/membership → 200 ✓ · shajardost.com/projects → 200 ✓ · shajardost.com/ → 200 ✓
+**Cloudflare Pages deploys (2):** d609ad91.shajardost-com.pages.dev (bundle-1) + f32b612d.shajardost-com.pages.dev (bundle-2)
+
+### Deployment 1 — membership + key swap (bundle: v1.0.36 + v1.0.37)
+- membership.html (naya page, live) + functions/api/members.js (naya API, live)
+- 14 pages / 17 form instances: Web3Forms key 7aa21f97-… → 2e25efc0-… LIVE
+- sitemap.xml: /membership entry live
+- Safety note: deploy se pehle Brief 2 ke 3 local-only touches (projects.html / sitemap /projects line / donate teaser) TEMPORARILY hata kar deploy kiya — taake deploy-1 bilkul sirf approved membership+swap ho; baad mein bundle-2 mein wapas add
+
+### Deployment 2 — projects page (bundle: v1.0.38)
+- projects.html (/projects) LIVE + sitemap /projects entry + donate.html teaser section
+- Basis: v1.0.38 ka deploy plan ("owner ke aik karo par sab sath") + preview PNGs owner ke paas + owner ka "kro"
+
+### Live verification (post-deploy, sab LIVE checks)
+- [x] 14 pages: new key total = 17/17, old key = 0 — LIVE par grep-verified (scripts/post-deploy-verify-v1037.sh)
+- [x] /membership: HTTP 200 · title sahi · fallback "Founding 1,000 — registration jaari hai" maujood · Google Form iframe maujood · wa.me sirf official 923333197977 · zakat/carbon claims 0
+- [x] /api/members LIVE: {"ok":true,"ready":false} — Muse ke KV import se pehle fallback text (jhooti ginti structurally mumkin nahi)
+- [x] /projects: HTTP 200 · title sahi · ladder rates (25K/50K/250K/500K/5M) + "Starting from Rs 500/plant" ×3 live · Naam Board wada + GPS wada live · photo-report soft line exact · fixed-schedule words 0
+- [x] sitemap.xml live: /membership 1 + /projects 1 · donate teaser live ("Baray Projects" + "Projects Page Dekhein")
+- [x] /projects deploy-1 ke turant baad 404 dikha tha (edge propagation delay ~30 sec) — bundle-2 ke baad 200 confirm
+
+### Rules (sab aday)
+- pattoki.pk KOI file nahi chheri (uske 4 placeholder forms abhi bhi waise hi hain — brief ka NOTE)
+- Koi purana URL nahi badla · nav/header/footer purane pages mein nahi chhera (donate teaser ADDITIVE section tha)
+- Koi lead contact nahi ki · koi jhooti ginti nahi (API ready:false par fallback text)
+- Rate/content sirf owner-approved copy
+
+### Owner ke liye agle steps (aap par, agent se kuch nahi)
+1. Gmail: Web3Forms sender ko "Not spam" mark + filter banayen — khaas kar [08] Free Plants — New Request aur [16] Corporate Sponsor ki leads (ye 2 spam mein gaye the)
+2. Muse: membership register ka data import — JSON {"total":N,"updated":"YYYY-MM-DD","wall":[...]} → LEADS_KV key 'member:register' — counter phir ASLI ginti dikhayega
+3. Leads routing ab shajardostcom@gmail.com par — 17 Nov se aaj tak ke email leads purani inbox (pattokidotpk) mein hain (Operations Register par note laga hua hai)
+
+## [v1.0.40] — 2026-12-02 (Asia/Karachi) — MEMBER REGISTER DATA IMPORT: KV 'member:register' likha gaya (owner/Muse ka exact data)
+
+### Kya hua
+- LEADS_KV (namespace "shajardost-leads", id 96f60e99-…) key `member:register` par OWNER ka diya hua exact JSON likha:
+  `{"total": 328, "updated": "2026-12-02", "wall": []}`
+- 328 ka source: owner ke lafz — "327 puranay members SD-M-00001–00327 + founder ka v2 entry SD-M-00328. Koi andaza nahi." (agent ne sirf likha, ginti owner/Muse ka register hi hai)
+- Wall jaan boojh kar KHALI — abhi tak kisi member se naam wall par lagane ki ijazat ka record nahi; pehli ijazat par pehla naam
+- Likhne ka tareeqa: Cloudflare API PUT (wrangler token se) — koi code change nahi, koi deploy nahi chahiye tha
+- Pehle pre-check: key pehle se MAUJOOD NAHI thi (404 not found) — kuch overwrite nahi hua
+- Write ke baad KV propagation delay (~60–75 sec) dikha — pehla read 404 aaya tha, 75s baad value confirm (ye KV ki tabiyat hai, masla nahi)
+
+### Verification (teen tareeqay)
+- [x] KV read-back: exact value wapas mili
+- [x] LIVE /api/members: {"ok":true,"ready":true,"total":328,"updated":"2026-12-02","wall":[]}
+- [x] LIVE /membership counter (browser render): "328 — members register ho chuke hain" (screenshot download/LIVE-v1040-counter-328.png)
+- [x] Founding Wall: khaali hi sahi — empty-note ("ijazat ke sath naam") dikhata hai jab tak consent na aaye
+
+### Rules
+- Jhooti ginti NAHI — number sirf owner/Muse ke register se aaya, agent ka andaza shamil nahi
+- Aage jab naye members aayen: Muse naya JSON (total+updated+wall) degi, isi key par update hoga — purani value overwrite hone se pehle owner ka hukm hoga
+- pattoki.pk / baqi site: kuch nahi chhera
+
+## [v1.0.41] — 2026-12-03 (Asia/Karachi) — NAV HAJOOM CLEANUP + MEMBERSHIP FRONT + HERO TEXT VISIBILITY FIX (owner approval: "karo")
+
+### Kya hua (owner ke 3 nukton par)
+1. **Nav hajoom khatam** — 11 items se lean nav: Home · Membership (gold pill, sab se aage) · Mission 50 · Free Plants · About · Contact · More ▾ (Green Scouts, Mini Nursery, Miyawaki Forest, Gallery, Volunteer). 39 pages (root + blog sab) consistent. Mobile drawer: sab 11 items flat — koi dropdown nahi. Search + Donate Now CTA apni jagah. Plain "Donate" link hata (Donate Now button top-right + footer + hero CTAs pehle se hain). Footer NAHIN chhera — ghair-zaroori links wahan pehle se maujood hain.
+2. **Membership front + home** — nav gold pill + index.html hero ke baad membership strip (tag "Membership — Founding 1,000", heading "ShajarDost Member Banen — Bilkul Muft", gold CTA → /membership). Strip ki counter line live /api/members se: ready:true par "Ab tak N members register ho chuke hain — aap bhi Founding 1,000 mein shamil hon" — API na chale to fallback text BINA number (jhooti ginti mumkin hi nahi).
+3. **Hero text visibility** — ASAL WAJAH mili: CSS ka design tha image OVERLAY par 25% opacity, lekin 17 pages mein inline style ghalati se SECTION par lagi thi → photo 100% opacity par white text doob jata tha (membership/mission-fifty/donate/green-scouts sab — v1 baseline se purana masla). Fix: inline style overlay div par move (18 sections). Ab dark-green background + halki photo + saaf white text.
+
+### Tracker cleanup ka maqammal ikhtitam (pichle session ka task)
+- whatsapp-tracker.js ka dormant 0336 fallback pichle session mein nikla + deploy ho chuka tha (2026-12-02 17:14 UTC deploy); aaj origin verify: 923360000597 = 0
+- Reh-ri edge-cache purani copy ka ilaaj: index.html ref ab `whatsapp-tracker.js?v=2` — naya URL = har browser/edge fresh file lega
+- CHANGELOG ke tareekhi Bug 4 records: HAATH NAHI lagaya (ye entry sirf append hai)
+
+### Rules
+- Koi URL nahi badla · sitemap/functions/forms/KV/robots sab untouched · koi lead contact nahi
+- style.css: nav CSS append (specificity-safe: `.nav-menu ul.nav-more-menu`) + pages mein ?v=4 → ?v=5 (cache-bust)
+- Staging previews owner ko dikhaye gaye (P1–P6, download/preview-nav/) — usi ke baad "karo" aaya
+- Deploy ke baad spaced 200-sweep + live screenshots (LIVE-v1041-*.png) report mein
+- **v1.0.41 addendum (usi din, deploy ke baad ka live check):** strip ka counter JS index.html mein miss ho gaya tha (script insertion order bug — replace target pehle maujood nahi tha, '1' report ghalat tha). Live screenshot ne pakra (fallback text dikhta rehta). Fix: JS tag ke baad insert karke redeploy kiya. Honest note: verify check 'homeMemStatus' count=1 element ko ginta tha, JS ko nahi — ab dono check hote hain (JS 'Ab tak <b>' marker + element).
+
+## [v1.0.42] — 2026-12-04 (Asia/Karachi) — MEMBERSHIP: FORM KE BAAD WHATSAPP FIRST-CONTACT (Brief 5 — owner approval: "KRO")
+
+### Kya hua (owner ki Brief 5 exact spec, hu-ba-hu)
+- **/membership form ke UPAR** chhoti hidayat satar: "Form bharne ke baad aik tap mein WhatsApp par salam bhejna hai — aap ka member number wahi mile ga."
+- **/membership form ke theek NEECHE** BARA numaya WhatsApp button: "Form bhar diya? Ab aik tap mein WhatsApp par salam bhejein" — link sirf official number par: https://wa.me/923333197977 (0333-3197977), koi aur number nahi.
+- **Prefilled message**: "Assalam-o-Alaikum! Main ne ShajarDost ka membership form bhar diya hai. Mera naam: (apna naam yahan likh dein). Baraye meharbani mujhe mera member number bhej dein."
+- **Button ke neeche satar**: "Aap ke is aik message se hamara rabta shuru ho jata hai — jawab mein aap ko aap ka member number (SD-M-xxxxx) yahin bhej diya jaye ga."
+- **Usool**: member form bharne ke baad KHUD pehla WhatsApp message bhejta hai — hum kisi ko dhoond kar pehla message nahi bhejte (sab inbound; SOP-07 ka jawab template owner side ready).
+
+### FROZEN (zero tabdeeli)
+- Register flow: wahi Google Form iframe (same src/height/title), wahi honest counter (/api/members, 328), baqi page bilkul waisa hi
+- thank-you.html, DeraTalk float/fallback, functions, sitemap, _headers/_redirects, KV, form keys: KOI TABDEELI NAHI
+
+### Technical
+- style.css: `.wa-first-*` append + sitewide style.css?v=5 → v=6 (cache-bust), 39 pages
+- Staging P1–P4 previews (download/preview-brief5/) owner ne dekh kar approve kiye; deploy usi staging ke hu-ba-hu (script: apply_v1042_brief5.py, deterministic — repo vs staging 0 diff sabit hua)
+
+## [v1.0.43] — 2026-12-04 (Asia/Karachi) — MEMBERSHIP PHASE 1 LANDING REDESIGN + PLAZA FIX (owner approval: "kro")
+
+### Kya hua (Phase 1 preview — owner ne preview + AFTER shots dekh kar approve kiye)
+- **Hero chips** (aik nazar mein): Bilkul Muft / Form: sirf 2 minute / Member Number: SD-M-xxxxx / Welcome: 24–48 ghante
+- **Interest selector** "Apna Role Chunen — 9 Raaste, Aik Mission": 7 Google Form roles VERBATIM + 2 NAYA page-level roles (**Mission Fifty Member**, **Tree Caretaker** — NAYA badges). Sirf page-level rehnumai — form ke Hissa 4 ke options MEIN KOI TABDEELI NAHI (note page par likha hai: ye 2 form ke options mein nahi, WhatsApp/banner raasta batata hai)
+- **Mission Fifty signature banner**: Plant 50. Care for 50. — #ShajarDost #MissionFifty + /mission-fifty guide ka button
+- **Plaza fix** (owner ka UI/UX spacing note — "yahan b space ko dekhen... form k nechay b dekhen kitni space hy"): form iframe ab NAAP-KAR — shuru mein intro page jitna (na plaza ka khali maidan), form ke andar PEHLE interaction par poori max height (har width ke liye sab se lambi page + buffer — koi page kata nahi; pehle submit button andar ki scroll mein chhup jata tha). Section spacing tight: counter/steps 64→48, form/founding-wall 72→56, info card 34→26
+
+### FROZEN (zero tabdeeli — 16/16 checks PASS)
+- Register flow: wahi Google Form iframe (byte-identical src/width/height attrs/title), wahi honest counter (/api/members, 328), wa-first block (form upar hint + neeche bara button, sirf 0333-3197977), fallback, founding wall, approved text — sab salamat
+- Baqi pages byte-unchanged (LIVE == repo sabit hua: /, /free-plants, /donate, /mission-fifty, /thank-you), style.css v=6 waisa hi, thank-you/functions/sitemap/KV: koi chhera nahi
+
+### Technical
+- Nayi ADDITIVE CSS: assets/css/membership-v2.css (style.css nahi chhera — 38 pages bilkul mutasir nahi); content owner-approved preview wala hi (sirf header comment LIVE mark)
+- insertions-only + 5 spacing swaps, inverse-transform proof PASS (sab nikaal do → byte-for-byte original)
+- Deploy 0cbd9a28 (main); verify: LIVE == staging byte-for-byte, noindex ABSENT (page indexed hi rahe gi), counter 328 ready
+- Preview history: preview-phase1 branch (chips/roles/m50 Dec 3 + plaza fix Dec 4, shots download/preview-phase1/ aur download/plaza-fix/)
+- Khula masla (owner ka faisla baqi): prefill text mukhtasar vs lamba wala — aaj bhi waisa hi (lamba live hai)
+
+## [v1.0.44] — 2026-12-05 (Asia/Karachi) — MEMBERSHIP ALIGNMENT FIX: STEPS-GRID 4-COL BUG (owner approval: "kro")
+
+### Masla (owner ne red circle se live par pakra: "ye right side pr itni space q chori hai? alignment q ni kr rhay?")
+- style.css ka .steps-grid repeat(4,1fr) hai (buy-plants/donate par 4 cards = sahi) lekin /membership par sirf 3 step cards hain -> chautha column (right ~25%) khali reh jata tha
+- Isi qaum ka doosra nishan: tablet (768-1023px) par mv2-roles ke 9 buttons mein aakhri button aadhi qatar chhorrhaha tha
+
+### Hal (SIRF membership-v2.css v=2 — style.css aur baqi 38 pages ZERO mutasir)
+- .steps-grid -> repeat(3,1fr) (>768px), <=768 waisa hi 1 col (cascade audit: bad-wala stylesheet, same specificity, breakpoints mirror)
+- tablet 2-col range: .mv2-role:last-child:nth-child(odd){grid-column:1/-1} — 9th button puri qatar
+- Fix sitewide NAHI kiya (7-item dedicate / 6-item projects ke partial rows natural hain — wahi rehne diya)
+
+### FROZEN (zero tabdeeli — 22/22 live checks PASS)
+- Register flow: wahi iframe (byte-identical), counter 328 ready, wa-first block, fallback, founding wall, hero chips, roles, m50 banner, plaza height JS — sab salamat
+- LIVE == staging byte-for-byte; noindex ABSENT; baqi pages (/, /free-plants, /donate, /buy-plants, /thank-you) live==repo unchanged; style.css v=6 waisa hi
+
+### Technical
+- membership.html: sirf css link v=1 -> v=2 (cache-bust) + preview variant mein noindex; inverse-transform proof PASS (rebuild deterministic — sandbox recycle ke baad bhi wahi bytes, preview-deployed CSS se cross-check MATCH)
+- Deploy 8c49d3d4 (main); preview history: preview-phase1 deploy 76234564, shots download/preview-v1044/ (BEFORE/AFTER desktop/tablet/mobile)
+- Live shots: download/LIVE-v1044/
+## [v1.0.45] — 2026-12-05 (Asia/Karachi) — ASLI LOGO SITE-WIDE + APPLE-TOUCH + PREFILL SHORT (owner approval: "kro janab kro isko thek")
+
+### Owner ka hukam
+- "ye logo h pori site pr ajahan jahan zrori h isko hi lgaen. colors etc dekh kr khud ajdust kr lena" (asli WhatsApp logo image upload ki)
+- Task A (prefill mukhtasar) pehle se approved tha: "han kr den jo apko thek lagr aha"
+
+### Hal — LOGO (SAME PATH swap, zero URL change)
+- assets/images/Shajardost-logo.svg REPLACE: 478B generic placeholder -> 3883B vector trace of the REAL logo (potrace 2-layer: dark #0b4324 trunk/leaves/figures + mid #5f9e45 leaves, cream #fefcef circle badge, viewBox 200x200, fill-rule evenodd)
+- Saari 39 pages ka header badge (44px), footer badge (50px), favicon, JSON-LD logo — sab SAME path se automatic update; koi indexed URL nahi badla
+- NAYA file: assets/images/shajardost-apple-touch.png (180x180, full logo tree+text on cream) + <link rel="apple-touch-icon"> 39 pages mein icon link ke baad (admin.html aur care-calculator.html skip — wo noindex utility pages hain, favicon kabhi tha hi nahi)
+- Colors: logo ke apne rang site palette (--green-dark #1b4332, gold #d4a017) ke sath naturally harmonize — koi CSS change zaroori nahi pari
+- Trace pipeline: color-layer segmentation + noise cleanup (scipy) + density-dip tree/text split + potracer orientation verified empirically; render check download/preview-v1045/ (header desktop/mobile, footer, membership, free-plants)
+
+### Hal — PREFILL SHORT (Task A)
+- wa-first WhatsApp prefill: lamba wala ("...Mera naam: (apna naam yahan likh dein)...") -> approved mukhtasar: "Assalamu Alaikum! Main ne ShajarDost membership form bhar diya hai. Mera member number bhej dein, shukriya."
+- Number wahi 923333197977; koi aur cheez nahi chheri
+
+### FROZEN (zero tabdeeli — 20/20 build + 24/24 live checks PASS)
+- Register flow: wahi iframe (byte-identical), counter 328 ready, wa-first block/fallback, founding wall, hero chips x4, roles x9, m50 banner, plaza height JS, css v=2 alignment — sab salamat
+- LIVE == repo byte-for-byte (membership, index, free-plants, donate, buy-plants, thank-you, projects, about, blog); noindex ABSENT (live); 0336 leak scan 39 files CLEAN
+- inverse-transform proof: poora tree revert -> byte-for-byte original (preview aur live dono)
+
+### Technical
+- Backup: /tmp/backup-pre-v1045 + scripts/backup-pre-v1045.tar.gz
+- Deploy 904c634b (main); preview: preview-phase1 (v1045, 17/17 verify PASS, shots download/preview-v1045/)
+- Preview URL: https://preview-phase1.shajardost-com.pages.dev/
+## [v1.0.46] — 2026-12-05 (Asia/Karachi) — CACHE-BUST HOTFIX: LOGO REFS ?v=2 (owner approval: "kro janab kro isko thek")
+
+### Masla (khud pakra, live verification ke visual check se)
+- v1.0.45 mein SVG same-path swap ke baad Cloudflare edge cache ne PURANA placeholder de raha tha: page HTML fresh tha magar <img src> ka bare URL stale cache mein tha
+- verify script ne cache-bust param (?cb=) se fresh bytes dekhe the is liye byte-check PASS hua gaya — visual shot ne sach dikhaya
+
+### Hal (170 refs, 40 files)
+- Har Shajardost-logo.svg ref -> Shajardost-logo.svg?v=2 (39 HTML pages + manifest.json PWA icon) — wahi qaida jo CSS v=2 mein proven hai
+- Asset path SAME (sirf query param) — indexed page URLs, canonical, sitemap: zero asar
+- Bare URL ab kisi page se referenced nahi (natural TTL par cache khud fresh hoga)
+
+### FROZEN
+- membership live==repo byte-for-byte, index live==repo (5 refs busted), prefill short, iframe, counter 328, css v=2, noindex ABSENT, no 0336
+- inverse proof: ?v=2 hatao -> byte-identical backup (/tmp/backup-pre-v1046 + scripts/backup-pre-v1046.tar.gz)
+
+### Technical
+- Deploy 638c1cd4 (main); SVG ?v=2 live==repo 3883B naya content; visual: LIVE badge = asli logo (download/LIVE-v1045/LIVE-header-after-cachebust.png)
+- Note: future builds icon anchor ab ?v=2 wali string use karein
+## [v1.0.47] — 2026-12-06 (Asia/Karachi) — MEMBERSHIP WEBSITE SIGNUP (PREVIEW verified — LIVE sirf owner ke "kro" par)
+
+### Owner ka brief
+- "/membership par website signup (preview only, LIVE nahi karna)": upar chhota 5-field signup,
+  neeche Asaan Google Form button + "Apna record mukammal karein (Official Register)" link;
+  entry maujooda admin/KV leads system mein (naya panel NAHI) tag "Membership Signup" ke sath;
+  member number website se NAHI (Operations Register SD-M-00329+ master hai); success message
+  exact + maujooda wa.me prefill HU-BA-HU reuse; honeypot + number validation lazmi; counter,
+  nav/header, /projects aur baqi pages FROZEN; compact mobile-first design.
+
+### Hal — sirf membership.html (baqi poora tree byte-unchanged, check se sabit)
+- SIGNUP CARD (section ke upar): 5 fields — Poora Naam*, WhatsApp Number* (client check ^03\d{9}$,
+  wazeh red error), Email (optional + exact hint line), Shehar/Zila*, Kis tor par judna hai*
+  (chip radios: Sirf Member / Volunteer / Sponsor / Plants ki Maloomat) + honeypot (name="website",
+  off-screen) + privacy note. POST /api/lead → interest="Membership Signup", message="Shehar/Zila:
+  … + Kis tor par judna hai: …", _source="/membership" — MAUJOODA leads system, koi naya endpoint/panel nahi
+- SUCCESS SCREEN (form hide hota hai): owner ka exact text ("Shukriya! … 24–48 ghanton mein …
+  0333-3197977 se WhatsApp par bhej diya jaye ga.") + wa-first button BYTE-FOR-BYTE reuse
+  (href+label+class sab wahi — build script ne asli anchor extract kar ke lagaya)
+- ROUTES CARD (neeche): gold button "Google Form se join karein" (Asaan GF link) + chhota link
+  "Apna record mukammal karein (Official Register)" (purane v2 form ka maujooda link reuse)
+- v2 iframe REMOVE (uska URL text-link mein zinda); wa-first card (pre+button+note) BARKARAR;
+  section-head ka intro imandari ke mutabiq update ("Sirf 2 Minute" — ab sach)
+- <style>+<script> PAGE-LOCAL; shared CSS/JS koi chhera nahi gaya (style.css v=6, membership-v2.css v=2,
+  script.js v=5 sab waise hi); [hidden] bug fix (errors sirf validation par)
+
+### FROZEN (30/30 build checks PASS)
+- /api/members counter: alag KV key (member:register) — signup se structurally alag; live TEST ke
+  baad bhi 328 ready (updated 2026-12-02) — isolation proof
+- 39 pages byte-compare == repo; nav/header, founding wall, hero chips x4, roles x9, M50 banner,
+  fallback, DeraTalk, JSON-LD x2, canonical, icon ?v=2, apple-touch — sab salamat; 0336 scan CLEAN
+- server-side: /api/lead ka maujooda honeypot (botcheck/website/_hp), rate limit (30/hr/IP, fail-open)
+  aur caps (name 120/phone 40/email 200/message 4000) — kuch nahi badla
+
+### TEST evidence (preview par, asli browser form se)
+- TEST signup (naam: TEST, 03001234567, TEST City, Sirf Member) → admin/Leads mein row:
+  "2026-12-06 23:31 | TEST | 03001234567 | Membership Signup | Naya" (ref SD-66D6B4, entry janboojh
+  kar rehne di — owner admin se delete kar sakta hai)
+- honeypot negative test: bot-filled POST → ok:true, KV mein kuch NAHI (total 41→41)
+- counter isolation: 328 ready barkarar; ghalat number (030012) → client error, koi request save nahi
+- shots: download/preview-v1047/ (desktop form/error/success, mobile form/error, admin row)
+
+### Technical
+- Preview: /tmp/staging-v1047-preview → preview-phase1 deploy cad637a8 (noindex meta preview-only;
+  live par ABSENT — v1.0.45 convention); preview URL: https://preview-phase1.shajardost-com.pages.dev/membership
+- REPO ab v1.0.47 state par (backup: /tmp/backup-pre-v1047 + scripts/backup-pre-v1047.tar.gz);
+  LIVE deploy (main) sirf owner ke lafzi "kro" par — us waqt tak shajardost.com v1.0.46 par hai
+- inverse-transform proof: poora tree revert → byte-for-byte original (preview aur live dono modes)

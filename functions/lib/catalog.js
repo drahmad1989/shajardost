@@ -1,4 +1,4 @@
-/* ShajarDost — functions/lib/catalog.js  (v1.0.25)
+/* ShajarDost — functions/lib/catalog.js  (v1.0.27)
  * SINGLE SOURCE OF TRUTH: ShajarDost ke projects ki list + volunteer 12-task menu.
  * Consumed by /api/lead auto-ack email — har form filler ko foran milta hai:
  *   (1) ShajarDost ke projects ki list (1-line each, site ke apne alfaz mein),
@@ -16,7 +16,7 @@ export const PROJECTS = [
   { name: 'Green Scouts', url: '/green-scouts', line: 'School students (8-18 saal) ko native trees aur plantation ki training' },
   { name: 'Mini Nursery', url: '/mini-nursery', line: '5x5 feet ke chhat ya balcony par 100 saplings ka nursery' },
   { name: 'Miyawaki Forest', url: '/miyawaki-forest', line: 'Miyawaki tareeqa — 10x tez growth, 30x dense, 3 saal mein mature' },
-  { name: 'Free Plants Wall', url: '/free-plants', line: 'Schools, kisan aur communities ke liye free plants — request post karein ya sponsor karein' },
+  { name: 'Free Plants + Plant Link', url: '/free-plants', line: 'Public jagahon (school, hospital, qabristan, park) ke liye free plants — aur ghar ke liye Plant Link: qareeb ke logon ke extra plants aap tak' },
   { name: 'Volunteer Program', url: '/volunteer', line: 'Chhote verified tasks se shuru — on-site, remote ya apne zile mein' },
   { name: 'Green Heroes', url: '/green-heroes', line: 'Darakhton ke liye apni zindagi ka hissa qurban karne walon ka izzat-nama' }
 ];
@@ -85,6 +85,30 @@ export function interestBlock(lead, extra) {
       ]
     };
   }
+  /* v1.0.27: Plant Link blocks — plant-demand/free-plants block se PEHLE hona zaroori hai
+   * (link forms source /free-plants bhejte hain, warna wall wala block fire ho jata). */
+  if (has(/plant\s*link/i) && /have/i.test(interest)) {
+    return {
+      h: 'Shukriya — aap extra plants de rahe hain',
+      items: [
+        'Jab aap ke ilaqe mein kisi ko plants chahiye hongay, team aap ko call karegi aur dono taraf ka rabta karay gi.',
+        'Picked up plants ka intezam taker (receiver) khud karega — team delivery service nahi hai.',
+        'Agar aap ne Green Heroes consent di hai to match ke baad aap ka naam Green Heroes page par aa sakta hai (aap ki ijazat ke baghair kabhi nahi).',
+        'Aap ka naam/phone website par kabhi nahi dikhta — sirf city aur plant type anonymous dikh sakte hain.'
+      ]
+    };
+  }
+  if (has(/plant\s*link/i) && /need/i.test(interest)) {
+    return {
+      h: 'Aap ki Plant Link request',
+      items: [
+        'Team aap ke qareeb kisi plant-giver se match kar ke aap dono ko rabta karegi (24-48 ghantay ki koshish).',
+        'Match hone par aap khud plants pick karein ge — team delivery nahi karti.',
+        'Match ki guarantee nahi — availability par depend karta hai; team poori koshish karegi In Sha Allah.',
+        'Aap ka naam/phone website par kabhi nahi dikhta — ye request sirf team ke paas hai.'
+      ]
+    };
+  }
   if (has(/mission ?50/i)) {
     return {
       h: 'Aap ki Mission Fifty progress',
@@ -99,8 +123,10 @@ export function interestBlock(lead, extra) {
     return {
       h: 'Aap ki plant request ka agla qadam',
       items: [
+        'Team ke muft ped public jagahon (school, hospital, qabristan, masjid, park) aur team members ke liye hain.',
         'Admin review ke baad aap ki request wall par approve hogi — aap ka phone/email website par kabhi nahi dikhta.',
-        'Sponsor match hote hi team ped kharid kar lagane ka intezam karti hai.'
+        'Sponsor match hote hi team ped kharid kar lagane ka intezam karti hai.',
+        'Ghar ke liye plants chahiye to Plant Link use karein — wahan team aap ko qareeb ke plant-givers se link karti hai.'
       ]
     };
   }

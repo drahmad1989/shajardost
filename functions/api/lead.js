@@ -76,6 +76,9 @@ export async function onRequestPost({ request, env, context }) {
   const created = new Date(nowMs + 5 * 3600000).toISOString().slice(0, 19).replace('T', ' ');
   const rnd = [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('');
   const key = 'lead:' + nowMs + ':' + rnd;
+  /* v1.0.29: friendly public reference — SD-XXXXXX (email + screen + wall par YEHi ref).
+   * lead key ka last-6 hex hi hai — sendAck wala ref bilkul yehi hai (ek hi ID har jagah). */
+  const pubRef = 'SD-' + rnd.slice(-6).toUpperCase();
 
   const lead = {
     key,
@@ -113,8 +116,75 @@ export async function onRequestPost({ request, env, context }) {
    * admin approve karega tab public hoga; phone kabhi public nahi).
    * v1.0.11 BUG FIX: form mein interest field nahi tha, isliye asli form se
    * demand record nahi banta tha — ab subject + source path bhi check hote hain.
-   * Demand record fail ho to bhi lead intake fail nahi hota. */
-  if (/demand/i.test(lead.interest) || /demand/i.test(lead.subject) || /demand-wall|free-plants/i.test(lead.source)) {
+   * Demand record fail ho to bhi lead intake fail nahi hota.
+   * v1.0.27: Plant Link — Need/Have (ghar ke lye matching service). Link checks
+   * demand routing se PEHLE hain (link forms bhi /free-plants se aate hain —
+   * warna wall queue mein chale jate). GOLDEN RULES:
+   *   - link-need records KABHI public nahi (sirf admin matching ke liye).
+   *   - link-have records admin approve kare tab bhi sirf ANONYMOUS public
+   *     (city + plants; naam/phone/email kabhi nahi — publicView sambhalta hai).
+   *   - Record type 'link-need'/'link-have', prefix 'demand:' hi (admin ek table,
+   *     demands.js ka poora approve/reject/match flow reuse hota hai). */
+  const isPlantLink = /plant\s*link/i.test(lead.interest);
+  if (isPlantLink && /have/i.test(lead.interest)) {
+    try {
+      const lMs = Date.now();
+      const lRnd = [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('');
+      const lKey = 'demand:' + lMs + ':' + lRnd;
+      const offer = {
+        key: lKey,
+        type: 'link-have',
+        public_ref: pubRef,
+        name: name || '(naam nahi)',
+        city: clean(d.city, 60),
+        phone: lead.phone,
+        email: lead.email,
+        plants: clean(d.plants, 150),
+        qty: clean(d.qty, 40),
+        detail: message,
+        public_detail: '',
+        /* Green Heroes consent (giver ne checkbox se di) — match ke baad owner ijazat se use karega */
+        greenhero: /\b(yes|on|true|1)\b/i.test(String(d.greenhero == null ? '' : d.greenhero)),
+        status: 'pending',
+        ts: lMs,
+        created_at: new Date(lMs + 5 * 3600000).toISOString().slice(0, 19).replace('T', ' '),
+        approved_ts: null,
+        source: source,
+        history: [{ t: lMs, a: 'created', d: 'plant-link offer: ' + (source || 'site') }]
+      };
+      await env.LEADS_KV.put(lKey, JSON.stringify(offer), {
+        metadata: { n: offer.name.slice(0, 60), ty: 'link-have', s: 'pending', t: lMs, c: offer.city.slice(0, 40) }
+      });
+    } catch (e) { /* link-have enqueue fail-open */ }
+  } else if (isPlantLink && /need/i.test(lead.interest)) {
+    try {
+      const lMs = Date.now();
+      const lRnd = [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('');
+      const lKey = 'demand:' + lMs + ':' + lRnd;
+      const need = {
+        key: lKey,
+        type: 'link-need',
+        public_ref: pubRef,
+        name: name || '(naam nahi)',
+        city: clean(d.city, 60),
+        phone: lead.phone,
+        email: lead.email,
+        plants: clean(d.plants, 150),
+        qty: clean(d.qty, 40),
+        detail: message,
+        public_detail: '',
+        status: 'pending',
+        ts: lMs,
+        created_at: new Date(lMs + 5 * 3600000).toISOString().slice(0, 19).replace('T', ' '),
+        approved_ts: null,
+        source: source,
+        history: [{ t: lMs, a: 'created', d: 'plant-link need: ' + (source || 'site') }]
+      };
+      await env.LEADS_KV.put(lKey, JSON.stringify(need), {
+        metadata: { n: need.name.slice(0, 60), ty: 'link-need', s: 'pending', t: lMs, c: need.city.slice(0, 40) }
+      });
+    } catch (e) { /* link-need enqueue fail-open */ }
+  } else if (/demand/i.test(lead.interest) || /demand/i.test(lead.subject) || /demand-wall|free-plants/i.test(lead.source)) {
     try {
       const dMs = Date.now();
       const dRnd = [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -122,6 +192,7 @@ export async function onRequestPost({ request, env, context }) {
       const demand = {
         key: dKey,
         type: 'demand',
+        public_ref: pubRef,
         name: name || '(naam nahi)',
         city: clean(d.city, 60),
         phone: lead.phone,
@@ -129,6 +200,8 @@ export async function onRequestPost({ request, env, context }) {
         email: lead.email,
         /* v1.0.23 fix: form ka district ab demand record mein bhi save hota hai (v1.0.22 mein drop ho raha tha) */
         district: clean(d.district, 40),
+        /* v1.0.27: purpose — team ke muft ped sirf public jagahon + team members ke liye */
+        purpose: clean(d.purpose, 60),
         plants: clean(d.plants, 150),
         qty: clean(d.qty, 40),
         detail: message,
@@ -237,18 +310,13 @@ export async function onRequestPost({ request, env, context }) {
     } catch (e) { /* mission50 enqueue fail-open */ }
   }
 
-  /* v1.0.5 auto-acknowledgment email (Resend) — RESEND_API_KEY na ho to skip (lead phir bhi safe).
-   * v1.0.28: inline await (waitUntil ki jagah) + gate diagnostic — email outcome
-   * ab har request ke tail logs mein nazar aata hai; intake fail-safe (try/catch). */
-  console.log('[ack-email] gate key=' + (env.RESEND_API_KEY ? 'set(len=' + String(env.RESEND_API_KEY).length + ')' : 'MISSING') + ' email=' + (lead.email ? 'yes' : 'no'));
-  if (lead.email && env.RESEND_API_KEY) {
-    try {
-      await sendAck(env, lead, { role: clean(d.role, 60) });
-    } catch (e) {
-      console.error('[ack-email] FAILED:', (e && (e.stack || e.message)) || String(e));
-    }
+  /* v1.0.5 auto-acknowledgment email (Resend) — fire-and-forget.
+   * RESEND_API_KEY secret set na ho to silently skip (lead phir bhi safe).
+   * Email fail ho to bhi lead intake kabi fail nahi hota. */
+  if (lead.email && env.RESEND_API_KEY && context && context.waitUntil) {
+    context.waitUntil(sendAck(env, lead, { role: clean(d.role, 60) }).catch(function () { }));
   }
-  return json({ ok: true, id: key });
+  return json({ ok: true, id: key, ref: pubRef });
 }
 
 async function sendAck(env, lead, extra) {
@@ -297,12 +365,8 @@ async function sendAck(env, lead, extra) {
     + '<p style="margin-top:16px">Foran rabta karna ho to call karein: <b><a href="tel:03333197977" style="color:#2d6a4f">0333-3197977</a></b></p>'
     + '<p style="color:#7a7872;font-size:12.5px;margin-top:18px">Shukriya ke aap ne ped lagane mein hamara saath diya \u2014 har ped zindagi deti hai.</p>'
     + '</div></div>';
-  /* v1.0.27: Resend response ab log hota hai — 2xx par id, warna status+body
-   * (wrangler pages deployment tail se foran nazar aata hai ke email gayi ya nahi). */
-  const r = await fetch('https://api.resend.com/emails', {
+  await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    /* v1.0.29: 8s cap — Resend slow/hang ho to lead response na atke (AbortError → FAILED log) */
-    signal: AbortSignal.timeout(8000),
     headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: from,
@@ -312,11 +376,4 @@ async function sendAck(env, lead, extra) {
       html: html
     })
   });
-  if (!r.ok) {
-    const t = await r.text().catch(function () { return '(no body)'; });
-    console.error('[ack-email] resend ' + r.status + ' for SD-' + ref + ':', String(t).slice(0, 400));
-  } else {
-    const j = await r.json().catch(function () { return {}; });
-    console.log('[ack-email] sent SD-' + ref + ' id=' + (j.id || '?') + ' to=' + lead.email);
-  }
 }

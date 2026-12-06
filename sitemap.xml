@@ -1,37 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://shajardost.com/</loc><priority>1.0</priority><changefreq>daily</changefreq></url>
-  <url><loc>https://shajardost.com/mission-fifty</loc><priority>0.9</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://shajardost.com/green-scouts</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/mini-nursery</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/miyawaki-forest</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/donate</loc><priority>0.9</priority><changefreq>daily</changefreq></url>
-  <url><loc>https://shajardost.com/buy-plants</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/sponsorship</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
-<url><loc>https://shajardost.com/csr</loc><priority>0.7</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://shajardost.com/gallery</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/about</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/faq</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/contact</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/volunteer</loc><priority>0.8</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://shajardost.com/privacy</loc><priority>0.3</priority><changefreq>yearly</changefreq></url>
-  <url><loc>https://shajardost.com/terms</loc><priority>0.3</priority><changefreq>yearly</changefreq></url>
-  <url><loc>https://shajardost.com/thank-you</loc><priority>0.1</priority><changefreq>yearly</changefreq></url>
-  <url><loc>https://shajardost.com/404</loc><priority>0.1</priority><changefreq>yearly</changefreq></url>
-  <url><loc>https://shajardost.com/free-plants</loc><priority>0.8</priority><changefreq>daily</changefreq></url>
-  <url><loc>https://shajardost.com/green-heroes</loc><priority>0.8</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://shajardost.com/blog/</loc><priority>0.7</priority><changefreq>weekly</changefreq></url>
-  <url><loc>https://shajardost.com/blog/miyawaki-forest-pakistan</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/blog/sadaqah-jariyah-tree-plantation</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/blog/best-trees-punjab-pakistan</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/blog/tree-plantation-cost-pakistan</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-<url><loc>https://shajardost.com/blog/tree-plantation-myths-pakistan</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-<url><loc>https://shajardost.com/blog/lahore-air-pollution-trees</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-<url><loc>https://shajardost.com/blog/grow-mango-tree-from-seed</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/blog/tree-care-guide-pakistan</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-<url><loc>https://shajardost.com/blog/school-tree-plantation-drive</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-<url><loc>https://shajardost.com/blog/neem-tree-pakistan</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-<url><loc>https://shajardost.com/blog/amaltas-tree-pakistan</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-<url><loc>https://shajardost.com/blog/sukh-chain-tree-pakistan</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://shajardost.com/blog/winter-tree-care-pakistan</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/</loc><lastmod>2026-11-04</lastmod><priority>1.0</priority><changefreq>daily</changefreq></url>
+  <url><loc>https://shajardost.com/mission-fifty</loc><lastmod>2026-11-04</lastmod><priority>0.9</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://shajardost.com/green-scouts</loc><lastmod>2026-11-04</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/mini-nursery</loc><lastmod>2026-11-04</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/miyawaki-forest</loc><lastmod>2026-11-04</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/donate</loc><lastmod>2026-11-10</lastmod><priority>0.9</priority><changefreq>daily</changefreq></url>
+  <url><loc>https://shajardost.com/dedicate-a-tree</loc><lastmod>2026-11-10</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://shajardost.com/buy-plants</loc><lastmod>2026-11-04</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/sponsorship</loc><lastmod>2026-11-04</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/csr</loc><lastmod>2026-11-04</lastmod><priority>0.7</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://shajardost.com/gallery</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/about</loc><lastmod>2026-11-04</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/faq</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/contact</loc><lastmod>2026-11-04</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/volunteer</loc><lastmod>2026-11-04</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://shajardost.com/free-plants</loc><lastmod>2026-11-04</lastmod><priority>0.8</priority><changefreq>daily</changefreq></url>
+  <url><loc>https://shajardost.com/membership</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://shajardost.com/projects</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://shajardost.com/green-heroes</loc><lastmod>2026-11-04</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://shajardost.com/privacy</loc><lastmod>2026-11-04</lastmod><priority>0.3</priority><changefreq>yearly</changefreq></url>
+  <url><loc>https://shajardost.com/terms</loc><lastmod>2026-11-04</lastmod><priority>0.3</priority><changefreq>yearly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/</loc><lastmod>2026-11-04</lastmod><priority>0.7</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/csr-tree-plantation-companies-pakistan</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/free-plants-request-guide-pakistan</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/miyawaki-forest-pakistan</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/sadaqah-jariyah-tree-plantation</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/best-trees-punjab-pakistan</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/tree-plantation-cost-pakistan</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/tree-plantation-myths-pakistan</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/lahore-air-pollution-trees</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/grow-mango-tree-from-seed</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/tree-care-guide-pakistan</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/school-tree-plantation-drive</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/neem-tree-pakistan</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/amaltas-tree-pakistan</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/sukh-chain-tree-pakistan</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://shajardost.com/blog/winter-tree-care-pakistan</loc><lastmod>2026-11-04</lastmod><priority>0.6</priority><changefreq>monthly</changefreq></url>
 </urlset>
