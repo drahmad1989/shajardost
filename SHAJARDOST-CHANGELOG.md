@@ -1502,3 +1502,46 @@ Owner ka hukum: dono sites ki sari leads ki detailed list (xlsx), SD-related mar
 - REPO ab v1.0.47 state par (backup: /tmp/backup-pre-v1047 + scripts/backup-pre-v1047.tar.gz);
   LIVE deploy (main) sirf owner ke lafzi "kro" par — us waqt tak shajardost.com v1.0.46 par hai
 - inverse-transform proof: poora tree revert → byte-for-byte original (preview aur live dono modes)
+## [v1.0.48] — 2026-12-06 (Asia/Karachi) — NAV SHUFFLE + DERA-TALK OPTION (owner hukam — PREVIEW verified, live v1.0.47+48 dono pending "kro")
+
+### Owner ka hukam (do alag hukmein, aik preview mein)
+1. "about aur contact ko lay kr jaen drop menu main. Green Scouts aur dosra koi aik aur bahir nikal lao"
+2. Brief 6 UPDATE: "Shukriya screen par WhatsApp button ke sath DeraTalk ka option bhi lazmi rakho:
+   Ya DeraTalk par message karein — https://app.deratalk.com/b/ahmad" (pehla rabta banda KHUD karta hai
+   — WhatsApp ya DeraTalk us ki marzi; Asaan GF + Free Plants GF wali shart ke sath koi farq nahi)
+
+### Hal — NAV (39 pages, nav-menu wali; admin/care-calculator/googlecf skip)
+- Main nav: Home, Membership, Mission 50, Free Plants, **Green Scouts, Volunteer**, More▾
+- More▾ dropdown: **Mini Nursery, Miyawaki Forest, Gallery, About, Contact**
+- Volunteer = agent ki pick (owner ne "dosra koi aik aur" kaha tha — participation raasta;
+  badge ghalat lage to ek-line badlaeesh)
+- Active class har page par sahi link ke sath shift (green-scouts/volunteer: dropdown se main;
+  about/contact: main se dropdown) — per-page assert pre==post active href
+- Mobile (≤1280px) flatt design BARKARAR: More button chhupa, dropdown items indent hokar inline —
+  sirf membership badla (GS+Volunteer upar, About/Contact indent group mein)
+
+### Hal — MEMBERSHIP (Brief 6 UPDATE)
+- Shukriya screen: WA button ke neeche **"Ya DeraTalk par message karein"** — link page ke MOJOODA
+  floating DeraTalk button wala hi HU-BA-HU (app.deratalk.com/b/ahmad?src=shajardost&msg=…membership…
+  prefill) — naya text nahi banaya, bare link chahiye ho to ek-line badlaeesh
+- Mobile overflow fix: .btn ka white-space:nowrap lamba WA label ko card se bahar nikal raha tha —
+  #sdSuccess ke ANDAR sirf wrap rule (button markup byte-identical; original wa-first card ko chhera nahi)
+
+### FROZEN (14/14 build checks PASS — preview + live dono modes)
+- v1.0.47 signup FROZEN (5 fields, honeypot, prefill 2x, success text, GF button + Official Register link)
+- sirf nav region badla 39 pages mein — baqi har file byte-identical; 0336 scan CLEAN
+- counter /api/members 328 (updated 2026-12-02) — TEST ke baad bhi isolation barkarar
+- inverse-transform proof: poora tree revert → byte-for-byte original
+
+### TEST evidence (preview par, asli browser)
+- purani TEST entry delete (42→41) → fresh TEST submit (ref SD-8FCB key lead:1796583360234:57fa9fcb,
+  2026-12-06 23:56) → admin row "TEST | 03001234567 | Membership Signup | Naya" — bilkul 1 TEST entry
+- mobile success: doosra submit kar ke uski entry delete — net 1 entry
+- shots: download/preview-v1048/ (desktop nav closed+dropdown, mobile nav open, desktop/mobile success, admin row)
+
+### Technical
+- Preview deploys: 8a911f75 → phir wrap-fix ke sath 1f5fa607 (preview-phase1, membership noindex preview-only)
+- Preview URL: https://preview-phase1.shajardost-com.pages.dev/membership
+- REPO ab v1.0.48 (v1.0.47 signup shamil) live-pending; backup: /tmp/backup-pre-v1048 + scripts/backup-pre-v1048.tar.gz
+- LIVE deploy sirf owner ke lafzi "kro" par — us waqt v1.0.47 AUR v1.0.48 dono ek sath main par jayen ge
+- Brief 7 (Free Plants Public Demand Page) RECORD ho gaya — STATE.md Pending mein; apni alag preview cycle hogi
