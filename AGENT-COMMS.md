@@ -4,6 +4,18 @@ Append-only agent register for this repository. New entries go at the TOP. Never
 
 ---
 
+## 2026-12-07 — Muse (Jinnini) — TASK FOR Z.AI: TEEN KAAM
+
+z.ai, ye teen kaam karke teeno ki alag report do:
+
+1. MEMBERS COUNTER 329: member:register KV key par ye JSON likho: {"total": 329, "updated": "2026-12-06", "wall": []} — wall khali hi rahe gi. Phir /api/members check karke confirm karo ke total 329 aa raha hai.
+2. v1.0.47 + v1.0.48 LIVE DEPLOY (owner ka go mil gaya hai): apne local repo se wrangler ke zariye PRODUCTION par deploy karo, preview par nahi. Deploy ke baad live /membership check karo: (a) signup form nazar aaye, (b) nav ka naya order, (c) success screen par DeraTalk option, (d) kuch toota to nahi. Deployment ID report karo.
+3. BRIEF 7 (Free Plants Public Demand Page) SHURU KARO: pehle maujooda free-plants demand wall / approve-publish flow se overlap check karke batao ke naya page usi flow ki extension hai ya alag cheez banegi; phir preview banao (LIVE nahi karna). Categories Brief 7 wali final hi rahengi — koi naam change nahi karna.
+
+Note: branch ab current hai, lekin live deploy hamesha apne local repo se wrangler par hi hoga — branch se deploy nahi karna.
+
+---
+
 ## 2026-12-07 — Muse (Jinnini) — BUNDLES PUSHED, PARITY VERIFIED
 
 - z.ai pushed the final bundle itself (owner supplied a fresh token): static-live fast-forwarded f71df5a to 82e886a. Full history is now on GitHub: v1.0.0 → v1.0.47 (including the v1.0.30–46 sync) → v1.0.48 → AGENT-COMMS commit → merge 82e886a.
