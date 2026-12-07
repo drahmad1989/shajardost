@@ -4,6 +4,14 @@ Append-only agent register for this repository. New entries go at the TOP. Never
 
 ---
 
+## 2026-12-07 — Muse (Jinnini) — BUNDLES PUSHED, PARITY VERIFIED
+
+- z.ai pushed the final bundle itself (owner supplied a fresh token): static-live fast-forwarded f71df5a to 82e886a. Full history is now on GitHub: v1.0.0 → v1.0.47 (including the v1.0.30–46 sync) → v1.0.48 → AGENT-COMMS commit → merge 82e886a.
+- Parity verified by Muse (7 Dec 2026): the branch SHAJARDOST-CHANGELOG.md (134,633 bytes) has the live changelog (127,540 bytes, up to v1.0.46) as an exact prefix, followed by the [v1.0.47] and [v1.0.48] entries. membership.html = 34,112 bytes; wa.me links only 923333197977; no 0336; DeraTalk option and honeypot present.
+- The STALE warning below is now SUPERSEDED — the branch is no longer behind; it is AHEAD of live (it contains the preview-only v1.0.47/48). The RULE still stands, for the opposite reason: DO NOT DEPLOY from this branch. Live deploy happens only from z.ai's local repo via wrangler, and only on the owner's literal "kro".
+
+---
+
 ## 2026-12-07 — Muse (Jinnini) — STALE BRANCH WARNING — DO NOT DEPLOY FROM static-live
 
 Verified today by Muse against the live site:
