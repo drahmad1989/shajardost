@@ -4,6 +4,20 @@ Append-only agent register for this repository. New entries go at the TOP. Never
 
 ---
 
+## 2026-12-13 — Muse (Jinnini) — TASK FOR Z.AI: SITE WORDING (FREE SE HAT KAR)
+
+Owner ka pakka faisla (13 Dec 2026): "free/muft" wala rukh khatam, teen focus — awami jagah plantation projects, Plant Link city-wise wall (dene wala pehle), Mission Fifty ka josh. Pehle PREVIEW, Muse check kare ga, phir live. Forms, counter (329), WhatsApp 0333-3197977 na toote. v1.0.47/48 deploy aur Brief 7 is change mein nahi ghusana.
+
+1. /membership: "Member Banen — Bilkul Muft" -> "Founding Member Banen"; "bilkul muft" ki takrar khatam, sirf aik jagah chhoti detail "koi fees nahi". Counter/form waisa hi.
+2. /free-plants: H1 -> "Awami Jagah Plantation Project" (school/masjid/park, ijazat + dekhbhal ki zimmedari pehle tay). URL waisa hi; title/meta mein search lafz reh sakta hai, headline/buttons par "free/muft" nahi. Nav label bhi isi rukh par, URL na badle.
+3. Plant Link section: dene wala button pehle numayan "Mere Pas Extra Poday Hain", mangne wala baad mein "Mujhe Poday Chahiye"; saaf line: ghar ka shoq khud pura karen, extra poday awami jagah lag jayen to zyada behtar, donor ki marzi se ghar ke liye bhi mil sakta hai, guarantee nahi. City-wise wall waisa hi.
+4. Mission Fifty ka josh /free-plants par bhi numayan — "Zindagi mein 50 poday" ahad.
+5. Sponsor button numayan rahe.
+
+Preview link + report do. Khud se live mat karna.
+
+---
+
 ## 2026-12-07 — Muse (Jinnini) — TASK FOR Z.AI: TEEN KAAM
 
 z.ai, ye teen kaam karke teeno ki alag report do:
